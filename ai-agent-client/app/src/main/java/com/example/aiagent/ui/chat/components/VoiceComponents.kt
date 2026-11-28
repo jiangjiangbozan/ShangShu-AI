@@ -16,6 +16,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,10 +42,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -292,49 +291,55 @@ fun VoicePlayButton(
         }
     }
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(
-            onClick = {
-                if (isPlaying) {
-                    mediaPlayer?.stop()
-                    mediaPlayer?.release()
-                    mediaPlayer = null
-                    isPlaying = false
-                } else {
-                    isLoading = true
-                    scope.launch {
-                        try {
-                            val audioBytes = withContext(Dispatchers.IO) {
-                                repository.textToSpeech(text)
-                            }
-                            val tempFile = File(context.cacheDir, "tts_${System.currentTimeMillis()}.mp3")
-                            FileOutputStream(tempFile).use { it.write(audioBytes) }
-
-                            mediaPlayer = MediaPlayer().apply {
-                                setDataSource(tempFile.absolutePath)
-                                prepare()
-                                playbackParams = PlaybackParams().setSpeed(PLAYBACK_SPEEDS[speedIndex])
-                                setOnCompletionListener {
-                                    it.release()
-                                    mediaPlayer = null
-                                    isPlaying = false
-                                    tempFile.delete()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Box(
+            modifier = modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .clickable {
+                    if (isPlaying) {
+                        mediaPlayer?.stop()
+                        mediaPlayer?.release()
+                        mediaPlayer = null
+                        isPlaying = false
+                    } else {
+                        isLoading = true
+                        scope.launch {
+                            try {
+                                val audioBytes = withContext(Dispatchers.IO) {
+                                    repository.textToSpeech(text)
                                 }
-                                start()
+                                val tempFile = File(context.cacheDir, "tts_${System.currentTimeMillis()}.mp3")
+                                FileOutputStream(tempFile).use { it.write(audioBytes) }
+
+                                mediaPlayer = MediaPlayer().apply {
+                                    setDataSource(tempFile.absolutePath)
+                                    prepare()
+                                    playbackParams = PlaybackParams().setSpeed(PLAYBACK_SPEEDS[speedIndex])
+                                    setOnCompletionListener {
+                                        it.release()
+                                        mediaPlayer = null
+                                        isPlaying = false
+                                        tempFile.delete()
+                                    }
+                                    start()
+                                }
+                                isPlaying = true
+                                isLoading = false
+                            } catch (e: Exception) {
+                                isLoading = false
                             }
-                            isPlaying = true
-                            isLoading = false
-                        } catch (e: Exception) {
-                            isLoading = false
                         }
                     }
-                }
-            },
-            modifier = modifier.size(32.dp),
+                },
+            contentAlignment = Alignment.Center,
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp,
                 )
             } else {
@@ -343,17 +348,21 @@ fun VoicePlayButton(
                     contentDescription = if (isPlaying) "停止播放" else "语音播报",
                     tint = if (isPlaying) MaterialTheme.colorScheme.primary
                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
         }
-        TextButton(
-            onClick = {
-                speedIndex = (speedIndex + 1) % PLAYBACK_SPEEDS.size
-                mediaPlayer?.playbackParams = PlaybackParams().setSpeed(PLAYBACK_SPEEDS[speedIndex])
-            },
-        ) {
-            Text("${PLAYBACK_SPEEDS[speedIndex]}x", fontSize = 11.sp)
-        }
+        Text(
+            text = "${PLAYBACK_SPEEDS[speedIndex]}x",
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .clickable {
+                    speedIndex = (speedIndex + 1) % PLAYBACK_SPEEDS.size
+                    mediaPlayer?.playbackParams = PlaybackParams().setSpeed(PLAYBACK_SPEEDS[speedIndex])
+                }
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+        )
     }
 }

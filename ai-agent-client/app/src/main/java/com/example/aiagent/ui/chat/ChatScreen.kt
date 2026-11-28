@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -84,6 +85,7 @@ import com.example.aiagent.data.model.ChatSearchHit
 import com.example.aiagent.data.model.MessageResp
 import com.example.aiagent.data.model.SessionResp
 import com.example.aiagent.data.model.TokenStatsResp
+import com.example.aiagent.ui.chat.components.ACTION_GLYPH_INSET
 import com.example.aiagent.ui.chat.components.VoiceRecordButton
 import com.example.aiagent.ui.components.AssistantMark
 import com.example.aiagent.ui.components.HairlineDivider
@@ -96,6 +98,13 @@ import kotlinx.coroutines.launch
 
 /** 会话列表预加载阈值：距离底部 N 项时触发加载更多。 */
 private const val PREFETCH_THRESHOLD = 3
+
+/**
+ * AI 侧文字轨道：26dp 星芒 + 12dp 间距 = 38dp。
+ * 正文、耗时、译文、操作栏统一对到这条线；操作栏的图标字形还要再减去
+ * 触达区内的 7dp 居中留白，才能和文字左边缘像素级对齐。
+ */
+private val AI_TEXT_RAIL = 38.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -732,6 +741,10 @@ private fun hostOf(url: String): String = runCatching {
     java.net.URI(url).host?.removePrefix("www.") ?: url
 }.getOrDefault(url)
 
+/** 耗时展示：超过 1 秒换成秒，避免一长串 20557 ms 干扰阅读。 */
+private fun formatLatency(ms: Long): String =
+    if (ms >= 1000) String.format(java.util.Locale.US, "%.1f s", ms / 1000.0) else "$ms ms"
+
 @Composable
 private fun MessageBubble(
     msg: MessageResp,
@@ -783,7 +796,7 @@ private fun MessageBubble(
                     }
                     if (msg.latencyMs > 0) {
                         Text(
-                            text = "${msg.latencyMs} ms",
+                            text = formatLatency(msg.latencyMs),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         )
@@ -797,7 +810,7 @@ private fun MessageBubble(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp, start = if (isUser) 0.dp else 38.dp),
+                    .padding(top = 8.dp, start = if (isUser) 0.dp else AI_TEXT_RAIL),
                 horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
             ) {
                 Surface(
@@ -818,19 +831,24 @@ private fun MessageBubble(
                 text = "翻译中…",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, start = if (isUser) 0.dp else 38.dp),
+                modifier = Modifier.padding(top = 4.dp, start = if (isUser) 0.dp else AI_TEXT_RAIL),
             )
         }
 
-        // 消息操作栏：贴在消息左/右下角，弱化成二级信息
+        // 消息操作栏：AI 侧对齐 38dp 文字轨道（再减去图标在触达区里的 7dp 内留白）；
+        // 用户侧整体右移 7dp，让最右图标的字形贴住气泡右缘
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 4.dp, start = if (isUser) 0.dp else 38.dp),
+                .padding(
+                    top = 4.dp,
+                    start = if (isUser) 0.dp else AI_TEXT_RAIL - ACTION_GLYPH_INSET,
+                ),
             horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
         ) {
             com.example.aiagent.ui.chat.components.MessageActionBar(
                 message = msg,
+                modifier = Modifier.offset(x = if (isUser) ACTION_GLYPH_INSET else 0.dp),
                 actions = com.example.aiagent.ui.chat.components.MessageActions(
                     onCopy = { /* 复制已在组件内部处理 */ },
                     onQuote = { onQuote?.invoke(msg.content) },
