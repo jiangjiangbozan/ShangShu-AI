@@ -2,6 +2,7 @@ package com.example.aiagent.data.repository
 
 import com.example.aiagent.core.network.NetworkModule
 import com.example.aiagent.core.network.safeApiCall
+import com.example.aiagent.data.model.AgentRuntimeCreateResp
 import com.example.aiagent.data.model.AgentRuntimeResp
 import com.example.aiagent.data.model.AgentTaskPageResp
 import com.example.aiagent.data.model.AgentTraceResp
@@ -9,6 +10,7 @@ import com.example.aiagent.data.model.SkillDefinitionResp
 import com.example.aiagent.data.model.TraceMetricsResp
 import com.example.aiagent.data.model.WorkflowDefinitionResp
 import com.example.aiagent.data.remote.AgentApi
+import kotlinx.serialization.json.JsonObject
 
 class AgentRepository(
     private val api: AgentApi = NetworkModule.api(),
@@ -20,7 +22,7 @@ class AgentRepository(
         sessionId: Long? = null,
         agentConfigId: Long? = null,
         modelId: String? = null,
-    ): Map<String, Any> = safeApiCall { api.createRuntime(sessionId, agentConfigId, modelId) }
+    ): AgentRuntimeCreateResp = safeApiCall { api.createRuntime(sessionId, agentConfigId, modelId) }
 
     suspend fun startRuntime(id: Long) { safeApiCall<Unit> { api.startRuntime(id) } }
 
@@ -53,8 +55,8 @@ class AgentRepository(
     suspend fun invokeSkill(
         name: String,
         version: String,
-        input: Map<String, Any>,
-    ): Map<String, Any> = safeApiCall { api.invokeSkill(name, version, input) }
+        input: JsonObject,
+    ): JsonObject = safeApiCall { api.invokeSkill(name, version, input) }
 
     // ============ Workflow ============
 
@@ -65,9 +67,9 @@ class AgentRepository(
 
     suspend fun executeWorkflow(
         workflowId: String,
-        input: Map<String, Any>,
+        input: JsonObject,
         version: String = "latest",
-    ): Map<String, Any> = safeApiCall { api.executeWorkflow(workflowId, input, version) }
+    ): JsonObject = safeApiCall { api.executeWorkflow(workflowId, input, version) }
 
     // ============ Trace ============
 

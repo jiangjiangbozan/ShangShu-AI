@@ -1,12 +1,14 @@
 package com.example.aiagent.data.remote
 
 import com.example.aiagent.core.network.ApiResult
+import com.example.aiagent.data.model.AgentRuntimeCreateResp
 import com.example.aiagent.data.model.AgentRuntimeResp
 import com.example.aiagent.data.model.AgentTaskPageResp
 import com.example.aiagent.data.model.AgentTraceResp
 import com.example.aiagent.data.model.SkillDefinitionResp
 import com.example.aiagent.data.model.TraceMetricsResp
 import com.example.aiagent.data.model.WorkflowDefinitionResp
+import kotlinx.serialization.json.JsonObject
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -18,13 +20,19 @@ interface AgentApi {
 
     // ============ Runtime ============
 
-    /** 创建 runtime */
+    /**
+     * 创建 runtime。
+     *
+     * 不能用 `ApiResult<Map<String, Any>>`：项目用的是 kotlinx.serialization 转换器，
+     * 它无法为 `Map<String, Any>` 生成序列化器，Retrofit 会在创建方法代理时直接抛
+     * "Unable to create converter"。后端只返回 `{"runtimeId": 123}`，用具体 DTO 即可。
+     */
     @POST("agent/runtime")
     suspend fun createRuntime(
         @Query("sessionId") sessionId: Long? = null,
         @Query("agentConfigId") agentConfigId: Long? = null,
         @Query("modelId") modelId: String? = null,
-    ): ApiResult<Map<String, Any>>
+    ): ApiResult<AgentRuntimeCreateResp>
 
     /** 启动 runtime */
     @POST("agent/runtime/{id}/start")
@@ -75,13 +83,13 @@ interface AgentApi {
         @Query("enabled") enabled: Boolean,
     ): ApiResult<Unit>
 
-    /** 调用 Skill */
+    /** 调用 Skill：入参/出参都是自由 JSON，用 JsonObject 而不是 Map<String, Any> */
     @POST("agent/skills/{name}/invoke")
     suspend fun invokeSkill(
         @Path("name") name: String,
         @Query("version") version: String,
-        @Body input: Map<String, @JvmSuppressWildcards Any>,
-    ): ApiResult<Map<String, Any>>
+        @Body input: JsonObject,
+    ): ApiResult<JsonObject>
 
     // ============ Workflow ============
 
@@ -92,13 +100,13 @@ interface AgentApi {
         @Query("version") version: String = "latest",
     ): ApiResult<WorkflowDefinitionResp>
 
-    /** 执行工作流 */
+    /** 执行工作流：入参/出参都是自由 JSON，用 JsonObject 而不是 Map<String, Any> */
     @POST("agent/workflows/{workflowId}/execute")
     suspend fun executeWorkflow(
         @Path("workflowId") workflowId: String,
-        @Body input: Map<String, @JvmSuppressWildcards Any>,
+        @Body input: JsonObject,
         @Query("version") version: String = "latest",
-    ): ApiResult<Map<String, Any>>
+    ): ApiResult<JsonObject>
 
     // ============ Trace ============
 

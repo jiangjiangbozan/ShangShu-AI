@@ -55,12 +55,15 @@ class AgentViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(loading = true, error = null) }
             runCatching { repository.createRuntime() }
-                .onSuccess { data ->
-                    val id = (data["runtimeId"] as? Number)?.toLong()
-                    if (id != null) {
-                        _uiState.update { it.copy(selectedRuntimeId = id, loading = false) }
+                .onSuccess { resp ->
+                    if (resp.runtimeId > 0) {
+                        _uiState.update { it.copy(selectedRuntimeId = resp.runtimeId, loading = false) }
                         loadRuntime()
                         loadTasks()
+                    } else {
+                        _uiState.update {
+                            it.copy(loading = false, error = "创建任务失败：后端未返回 runtimeId")
+                        }
                     }
                 }
                 .onFailure { e ->

@@ -20,6 +20,12 @@ data class AgentRuntimeResp(
     val updateTime: String = "",
 )
 
+/** 创建 runtime 的响应：后端只返回 runtimeId 一个字段。 */
+@Serializable
+data class AgentRuntimeCreateResp(
+    val runtimeId: Long = 0,
+)
+
 /** 用户任务分页响应 */
 @Serializable
 data class AgentTaskPageResp(
