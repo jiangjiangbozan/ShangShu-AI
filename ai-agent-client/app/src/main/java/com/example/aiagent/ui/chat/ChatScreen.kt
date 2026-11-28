@@ -1,6 +1,7 @@
 package com.example.aiagent.ui.chat
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.automirrored.filled.Reply
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Storage
@@ -51,6 +54,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -65,6 +70,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -79,6 +85,10 @@ import com.example.aiagent.data.model.MessageResp
 import com.example.aiagent.data.model.SessionResp
 import com.example.aiagent.data.model.TokenStatsResp
 import com.example.aiagent.ui.chat.components.VoiceRecordButton
+import com.example.aiagent.ui.components.AssistantMark
+import com.example.aiagent.ui.components.HairlineDivider
+import com.example.aiagent.ui.components.Pill
+import com.example.aiagent.ui.components.RoundIcon
 import com.mikepenz.markdown.m3.Markdown
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -144,79 +154,19 @@ fun ChatScreen(
         Scaffold(
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(
-                                text = uiState.sessions
-                                    .firstOrNull { it.sessionId == uiState.currentSessionId }
-                                    ?.title?.ifBlank { "对话" } ?: "对话",
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Row {
-                                uiState.tokenStats?.let { stats ->
-                                    Text(
-                                        text = "今日 Token: ${stats.totalTokens}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                // 当前模型名称
-                                val currentModel = uiState.models
-                                    .firstOrNull { it.id == uiState.currentModelId }
-                                if (currentModel != null) {
-                                    if (uiState.tokenStats != null) {
-                                        Text(
-                                            text = " · ",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    Text(
-                                        text = currentModel.name,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                            }
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Filled.Menu, contentDescription = "会话列表")
-                        }
-                    },
-                    actions = {
-                        // 模型切换按钮
-                        IconButton(onClick = { viewModel.toggleModelSelector() }) {
-                            Icon(
-                                Icons.Filled.SmartToy,
-                                contentDescription = "切换模型",
-                                tint = if (uiState.currentModelId != null) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            )
-                        }
-                        // RAG 知识库激活按钮
-                        IconButton(onClick = { viewModel.toggleKbSelector() }) {
-                            Icon(
-                                Icons.Filled.Storage,
-                                contentDescription = "知识库",
-                                tint = if (uiState.activeKbId != null) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            )
-                        }
-                        // 全局搜索
-                        IconButton(onClick = { viewModel.openSearch() }) {
-                            Icon(Icons.Filled.Search, contentDescription = "搜索")
-                        }
-                    },
+                ChatTopBar(
+                    title = uiState.sessions
+                        .firstOrNull { it.sessionId == uiState.currentSessionId }
+                        ?.title?.ifBlank { "新对话" } ?: "新对话",
+                    meta = listOfNotNull(
+                        uiState.models.firstOrNull { it.id == uiState.currentModelId }?.name,
+                        uiState.tokenStats?.let { "今日 ${it.totalTokens} tokens" },
+                    ).joinToString(" · ").ifBlank { null },
+                    kbActive = uiState.activeKbId != null,
+                    onMenu = { scope.launch { drawerState.open() } },
+                    onModel = { viewModel.toggleModelSelector() },
+                    onKb = { viewModel.toggleKbSelector() },
+                    onSearch = { viewModel.openSearch() },
                 )
             },
         ) { innerPadding ->
@@ -245,6 +195,7 @@ fun ChatScreen(
                         translations = uiState.translations,
                         translatingMessageIds = uiState.translatingMessageIds,
                         onTranslate = { messageId -> viewModel.translateMessage(messageId) },
+                        onSuggestion = { prompt -> viewModel.sendMessage(prompt) },
                     )
                 }
                 // 引用预览
@@ -333,33 +284,110 @@ fun ChatScreen(
     }
 }
 
-/** RAG 激活状态横幅。 */
+/**
+ * 顶栏：左侧会话标题 + 一行元信息，右侧三个极简图标（模型 / 知识库 / 搜索）。
+ * 不用 Material TopAppBar——它的标题会左对齐到 16dp 且自带高度与滚动行为，视觉上和 ChatGPT 的窄顶栏差一截。
+ */
+@Composable
+private fun ChatTopBar(
+    title: String,
+    meta: String?,
+    kbActive: Boolean,
+    onMenu: () -> Unit,
+    onModel: () -> Unit,
+    onKb: () -> Unit,
+    onSearch: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 4.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RoundIcon(
+                icon = Icons.Filled.Menu,
+                contentDescription = "会话列表",
+                onClick = onMenu,
+                size = 44.dp,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!meta.isNullOrBlank()) {
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            RoundIcon(
+                icon = Icons.Filled.SmartToy,
+                contentDescription = "切换模型",
+                onClick = onModel,
+                size = 38.dp,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            RoundIcon(
+                icon = Icons.Filled.Storage,
+                contentDescription = "知识库",
+                onClick = onKb,
+                size = 38.dp,
+                active = kbActive,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            RoundIcon(
+                icon = Icons.Filled.Search,
+                contentDescription = "搜索",
+                onClick = onSearch,
+                size = 38.dp,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        HairlineDivider()
+    }
+}
+
+/** RAG 激活状态横幅：不用大色块，只留一颗强调色圆点 + 一行小字，保持顶部干净。 */
 @Composable
 private fun RagBanner(kbName: String, onClose: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.fillMaxWidth(),
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-        ) {
-            Text(
-                text = "RAG: $kbName",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            IconButton(onClick = onClose, modifier = Modifier.size(24.dp)) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = "关闭 RAG",
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-        }
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.tertiary),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = "知识库 · $kbName",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        RoundIcon(
+            icon = Icons.Filled.Close,
+            contentDescription = "关闭知识库",
+            onClick = onClose,
+            size = 30.dp,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -390,22 +418,37 @@ private fun SessionListPane(
             .collect { onLoadMore() }
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(vertical = 8.dp)) {
+    Column(modifier = Modifier.fillMaxSize()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 8.dp, top = 18.dp, bottom = 10.dp),
         ) {
             Text(
-                "会话",
-                style = MaterialTheme.typography.titleMedium,
+                text = "对话",
+                style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = onNew) {
-                Icon(Icons.Filled.Add, contentDescription = "新建会话")
-            }
+            RoundIcon(
+                icon = Icons.Filled.Add,
+                contentDescription = "新建会话",
+                onClick = onNew,
+                size = 38.dp,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        HorizontalDivider()
-        LazyColumn(state = listState) {
+        HairlineDivider()
+        LazyColumn(
+            state = listState,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = 10.dp,
+                end = 10.dp,
+                top = 10.dp,
+                bottom = 24.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             items(sessions, key = { it.sessionId }) { session ->
                 val draft = sessionDrafts[session.sessionId] ?: ""
                 SessionItem(
@@ -422,7 +465,7 @@ private fun SessionListPane(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.fillMaxWidth().padding(16.dp),
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -440,43 +483,46 @@ private fun SessionItem(
 ) {
     Surface(
         onClick = onClick,
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer
-        else MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 11.dp, bottom = 11.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = session.title.ifBlank { "新对话" },
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (draft.isNotBlank()) {
-                    Text(
-                        text = "[草稿] $draft",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                val sub = if (draft.isNotBlank()) {
+                    "草稿 · ${draft.take(24)}"
+                } else {
+                    session.updateTime.take(16)
                 }
                 Text(
-                    text = session.updateTime.take(16),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = sub,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (draft.isNotBlank()) {
+                        MaterialTheme.colorScheme.tertiary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    Icons.Filled.Delete,
-                    contentDescription = "删除会话",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            RoundIcon(
+                icon = Icons.Filled.Delete,
+                contentDescription = "删除会话",
+                onClick = onDelete,
+                size = 32.dp,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            )
         }
     }
 }
@@ -498,6 +544,7 @@ private fun MessageListPane(
     translations: Map<Long, String> = emptyMap(),
     translatingMessageIds: Set<Long> = emptySet(),
     onTranslate: ((Long) -> Unit)? = null,
+    onSuggestion: ((String) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     val totalItems = messages.size + (if (isStreaming) 1 else 0)
@@ -560,8 +607,14 @@ private fun MessageListPane(
 
     if (loading) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
         }
+        return
+    }
+
+    // 空态：不摆一个空列表，直接给欢迎语 + 建议问句（对齐 ChatGPT/Claude 首屏）
+    if (messages.isEmpty() && !isStreaming) {
+        ChatEmptyHero(onSuggestion = onSuggestion)
         return
     }
 
@@ -569,8 +622,13 @@ private fun MessageListPane(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                top = 10.dp,
+                bottom = 12.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             items(messages, key = { it.messageId }) { msg ->
                 MessageBubble(
@@ -619,6 +677,56 @@ private fun MessageListPane(
     }
 }
 
+/** 首屏空态：一个克制的问候 + 两行建议问句胶囊，点一下直接发出。 */
+@Composable
+private fun ChatEmptyHero(onSuggestion: ((String) -> Unit)?) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        AssistantMark(modifier = Modifier.size(34.dp))
+        Spacer(modifier = Modifier.height(20.dp))
+        Text(
+            text = "有什么可以帮你？",
+            style = MaterialTheme.typography.displayMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = "直接提问，或者从下面挑一个开始。",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (onSuggestion != null) {
+            Spacer(modifier = Modifier.height(30.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Pill(
+                        text = "总结核心要点",
+                        onClick = { onSuggestion("帮我总结一段文字的核心要点") },
+                    )
+                    Pill(
+                        text = "解释报错原因",
+                        onClick = { onSuggestion("解释一下这个报错的原因和修复方式") },
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Pill(
+                        text = "润色成英文",
+                        onClick = { onSuggestion("把这段话润色成地道的英文") },
+                    )
+                    Pill(
+                        text = "制定学习计划",
+                        onClick = { onSuggestion("帮我制定一周的学习计划") },
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** 提取 URL 主机名用于紧凑展示（非法 URL 回退原文）。 */
 private fun hostOf(url: String): String = runCatching {
     java.net.URI(url).host?.removePrefix("www.") ?: url
@@ -635,94 +743,103 @@ private fun MessageBubble(
     onTranslate: ((Long) -> Unit)? = null,
 ) {
     val isUser = msg.isUser
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = if (isUser) Alignment.End else Alignment.Start,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
-        ) {
-            Surface(
-                shape = RoundedCornerShape(
-                    topStart = 12.dp,
-                    topEnd = 12.dp,
-                    bottomStart = if (isUser) 12.dp else 4.dp,
-                    bottomEnd = if (isUser) 4.dp else 12.dp,
-                ),
-                color = if (isUser) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.widthIn(max = 300.dp),
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (isUser) {
+            // 用户消息：右侧柔和底小气泡，只给用户留气泡，AI 不套壳（ChatGPT/Claude 的做法）
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
             ) {
-                Column(modifier = Modifier.padding(10.dp)) {
-                    if (isUser) {
-                        Text(
-                            text = msg.content,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    } else {
-                        // AI 回答：使用富渲染组件（思考折叠 + 工具卡片 + Markdown）
-                        com.example.aiagent.ui.chat.components.MessageContentRenderer(
-                            content = msg.content,
-                            modifier = Modifier.widthIn(max = 280.dp),
-                        )
-                    }
-                    // 网络搜索引用来源（webSearch 增强时非空）：横向滑动来源卡片
-                    if (!isUser && msg.sources.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                Surface(
+                    shape = RoundedCornerShape(18.dp, 18.dp, 6.dp, 18.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.widthIn(max = 300.dp),
+                ) {
+                    Text(
+                        text = msg.content,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
+            }
+        } else {
+            // AI 消息：左侧星芒标记 + 直排正文，长段落不会挤在窄气泡里
+            Row(modifier = Modifier.fillMaxWidth()) {
+                AssistantMark(modifier = Modifier.padding(top = 2.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // AI 回答：使用富渲染组件（思考折叠 + 工具卡片 + Markdown）
+                    com.example.aiagent.ui.chat.components.MessageContentRenderer(
+                        content = msg.content,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    // 网络搜索引用来源（webSearch 增强时非空）
+                    if (msg.sources.isNotEmpty()) {
                         SourceChips(sources = msg.sources)
                     }
                     if (msg.latencyMs > 0) {
-                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "${msg.latencyMs}ms",
+                            text = "${msg.latencyMs} ms",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isUser) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
-                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         )
                     }
                 }
             }
         }
 
-        // 译文卡片（点「译」后显示在原文气泡下方；翻译中显示进度）
+        // 译文卡片（点「译」后显示在原文下方；翻译中显示进度）
         if (!translated.isNullOrBlank()) {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+            Row(
                 modifier = Modifier
-                    .widthIn(max = 300.dp)
-                    .padding(top = 4.dp),
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, start = if (isUser) 0.dp else 38.dp),
+                horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
             ) {
-                Text(
-                    text = translated,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                )
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f),
+                    modifier = Modifier.widthIn(max = 300.dp),
+                ) {
+                    Text(
+                        text = translated,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
             }
         } else if (translating) {
             Text(
                 text = "翻译中…",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = 4.dp, start = if (isUser) 0.dp else 38.dp),
             )
         }
 
-        // 消息操作栏（借鉴 Operit 的消息操作设计）
-        com.example.aiagent.ui.chat.components.MessageActionBar(
-            message = msg,
-            actions = com.example.aiagent.ui.chat.components.MessageActions(
-                onCopy = { /* 复制已在组件内部处理 */ },
-                onQuote = { onQuote?.invoke(msg.content) },
-                onRegenerate = { onRegenerate?.invoke() },
-                onDelete = { onDelete?.invoke() },
-                onTranslate = { onTranslate?.invoke(msg.messageId) },
-            ),
-            modifier = Modifier.padding(top = 4.dp),
-        )
+        // 消息操作栏：贴在消息左/右下角，弱化成二级信息
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp, start = if (isUser) 0.dp else 38.dp),
+            horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
+        ) {
+            com.example.aiagent.ui.chat.components.MessageActionBar(
+                message = msg,
+                actions = com.example.aiagent.ui.chat.components.MessageActions(
+                    onCopy = { /* 复制已在组件内部处理 */ },
+                    onQuote = { onQuote?.invoke(msg.content) },
+                    onRegenerate = { onRegenerate?.invoke() },
+                    onDelete = { onDelete?.invoke() },
+                    onTranslate = { onTranslate?.invoke(msg.messageId) },
+                ),
+            )
+        }
     }
 }
 
@@ -732,62 +849,59 @@ private fun QuotePreview(
     content: String,
     onDismiss: () -> Unit,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(8.dp),
+            .padding(horizontal = 20.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(8.dp),
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.Reply,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.secondary,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = content.take(50) + if (content.length > 50) "..." else "",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = "取消引用",
-                    modifier = Modifier.size(14.dp),
-                )
-            }
-        }
+        Icon(
+            Icons.AutoMirrored.Filled.Reply,
+            contentDescription = null,
+            modifier = Modifier.size(15.dp),
+            tint = MaterialTheme.colorScheme.tertiary,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = content.take(60) + if (content.length > 60) "..." else "",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        RoundIcon(
+            icon = Icons.Filled.Close,
+            contentDescription = "取消引用",
+            onClick = onDismiss,
+            size = 30.dp,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
-/** 流式输出气泡（显示打字机效果，Markdown 增量渲染）。 */
+/** 流式输出：与正式 AI 消息同一版式，只多一个呼吸中的省略号表示还在生成。 */
 @Composable
 private fun StreamingBubble(content: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Start,
-    ) {
-        Surface(
-            shape = RoundedCornerShape(
-                topStart = 12.dp, topEnd = 12.dp,
-                bottomStart = 4.dp, bottomEnd = 12.dp,
-            ),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            modifier = Modifier.widthIn(max = 300.dp),
-        ) {
-            Markdown(
-                content = content.ifBlank { "..." },
-                modifier = Modifier.padding(10.dp),
-            )
+    Row(modifier = Modifier.fillMaxWidth()) {
+        AssistantMark(modifier = Modifier.padding(top = 2.dp))
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            if (content.isBlank()) {
+                Text(
+                    text = "正在思考…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Markdown(
+                    content = content,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
@@ -798,45 +912,22 @@ private fun StreamingBubble(content: String) {
  */
 @Composable
 private fun SourceChips(sources: List<String>) {
-    Column(modifier = Modifier.widthIn(max = 280.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = "参考来源",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         )
-        Spacer(modifier = Modifier.height(4.dp))
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier
-                .widthIn(max = 280.dp)
-                .horizontalScroll(rememberScrollState()),
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
         ) {
             sources.forEachIndexed { index, url ->
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            text = (index + 1).toString(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = hostOf(url),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 120.dp),
-                        )
-                    }
-                }
+                val host = hostOf(url).let { if (it.length > 16) it.take(15) + "…" else it }
+                Pill(
+                    text = "${index + 1}  $host",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -871,74 +962,115 @@ private fun MessageInput(
         }
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        // 网络搜索增强开关行
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 16.dp),
-        ) {
-            Switch(
-                checked = webSearchEnabled,
-                onCheckedChange = { onToggleWebSearch() },
-                modifier = Modifier.size(width = 40.dp, height = 24.dp),
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = "网络搜索",
-                style = MaterialTheme.typography.labelMedium,
-                color = if (webSearchEnabled) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
-        }
-    Row(
-        verticalAlignment = Alignment.Bottom,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(12.dp),
+    val canSend = text.isNotBlank()
+
+    // 悬浮输入条：一个圆角容器同时装输入框与工具行（联网 / 语音 / 发送），对齐 ChatGPT 的 composer
+    Surface(
+        color = MaterialTheme.colorScheme.background,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        OutlinedTextField(
-            value = text,
-            onValueChange = { newValue ->
-                text = newValue
-                sessionId?.let { onDraftChange(newValue) }
-            },
-            placeholder = { Text("输入消息…") },
-            minLines = 1,
-            maxLines = 4,
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        if (isStreaming) {
-            IconButton(onClick = onStop) {
-                Icon(
-                    Icons.Filled.Stop,
-                    contentDescription = "停止",
-                    tint = MaterialTheme.colorScheme.error,
+        Surface(
+            shape = RoundedCornerShape(26.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.8f),
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+        ) {
+            Column {
+                TextField(
+                    value = text,
+                    onValueChange = { newValue ->
+                        text = newValue
+                        sessionId?.let { onDraftChange(newValue) }
+                    },
+                    placeholder = {
+                        Text(
+                            text = "输入消息…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        )
+                    },
+                    minLines = 1,
+                    maxLines = 5,
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        disabledContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        cursorColor = MaterialTheme.colorScheme.tertiary,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
                 )
-            }
-        } else {
-            IconButton(
-                onClick = {
-                    onSend(text)
-                    text = ""
-                },
-                enabled = text.isNotBlank(),
-            ) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "发送")
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 10.dp, end = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Pill(
+                        text = "联网",
+                        selected = webSearchEnabled,
+                        onClick = onToggleWebSearch,
+                        leadingIcon = Icons.Filled.Public,
+                        tint = if (webSearchEnabled) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    // 语音转写：按住说话，松开转文字
+                    VoiceRecordButton(
+                        onTranscriptionResult = { transcribed -> text = transcribed },
+                        onError = { /* 错误在组件内部提示 */ },
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    // 发送 / 停止：墨黑实心圆钮，不可发送时降为柔和底
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                when {
+                                    isStreaming -> MaterialTheme.colorScheme.surfaceVariant
+                                    canSend -> MaterialTheme.colorScheme.primary
+                                    else -> MaterialTheme.colorScheme.surfaceVariant
+                                },
+                            )
+                            .clickable(enabled = isStreaming || canSend) {
+                                if (isStreaming) {
+                                    onStop()
+                                } else {
+                                    onSend(text)
+                                    text = ""
+                                }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = if (isStreaming) Icons.Filled.Stop else Icons.AutoMirrored.Filled.Send,
+                            contentDescription = if (isStreaming) "停止生成" else "发送",
+                            modifier = Modifier.size(18.dp),
+                            tint = if (!isStreaming && canSend) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                }
             }
         }
-        // 语音录制按钮
-        VoiceRecordButton(
-            onTranscriptionResult = { transcribed ->
-                text = transcribed
-            },
-            onError = { /* error handled internally */ },
-        )
     }
-    } // Column
 }
 
 /** 知识库选择对话框。 */

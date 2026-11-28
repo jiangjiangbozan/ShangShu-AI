@@ -1,33 +1,20 @@
 package com.example.aiagent.ui.auth
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,112 +35,93 @@ fun RegisterScreen(
 
     val passwordMismatch = confirm.isNotBlank() && password != confirm
     val canSubmit = username.isNotBlank() && email.isNotBlank() &&
-        password.isNotBlank() && password == confirm && !uiState.loading
+        password.isNotBlank() && password == confirm
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .imePadding()
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .padding(horizontal = 24.dp)
+            .padding(top = 64.dp, bottom = 40.dp),
     ) {
-        Text(
-            text = "创建账号",
-            style = MaterialTheme.typography.headlineLarge,
+        AuthHeader(
+            title = "创建账号",
+            subtitle = "填好下面四项，马上开始。",
         )
-        Spacer(modifier = Modifier.height(32.dp))
 
-        OutlinedTextField(
+        Spacer(Modifier.height(32.dp))
+
+        AuthField(
             value = username,
             onValueChange = { username = it },
-            label = { Text("用户名") },
-            leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            modifier = Modifier.fillMaxWidth(),
+            placeholder = "用户名",
+            imeAction = ImeAction.Next,
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
 
-        OutlinedTextField(
+        AuthField(
             value = email,
             onValueChange = { email = it },
-            label = { Text("邮箱") },
-            leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next,
-            ),
-            modifier = Modifier.fillMaxWidth(),
+            placeholder = "邮箱",
+            keyboardType = KeyboardType.Email,
+            imeAction = ImeAction.Next,
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
 
-        OutlinedTextField(
+        AuthField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("密码") },
-            leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
-            singleLine = true,
+            placeholder = "密码",
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Next,
             visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Next,
-            ),
-            modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
 
-        OutlinedTextField(
+        AuthField(
             value = confirm,
             onValueChange = { confirm = it },
-            label = { Text("确认密码") },
-            leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
-            singleLine = true,
-            isError = passwordMismatch,
-            supportingText = if (passwordMismatch) {
-                { Text("两次输入的密码不一致") }
-            } else {
-                null
-            },
+            placeholder = "确认密码",
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Done,
             visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-            ),
-            modifier = Modifier.fillMaxWidth(),
+            isError = passwordMismatch,
         )
 
-        uiState.error?.let { error ->
-            Spacer(modifier = Modifier.height(12.dp))
+        if (passwordMismatch) {
+            Spacer(Modifier.height(8.dp))
             Text(
-                text = error,
+                text = "两次输入的密码不一致",
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodySmall,
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        uiState.error?.let { error ->
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
 
-        Button(
-            onClick = { viewModel.register(username.trim(), email.trim(), password) },
+        Spacer(Modifier.height(24.dp))
+
+        AuthPrimaryButton(
+            text = "注册",
             enabled = canSubmit,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-        ) {
-            if (uiState.loading) {
-                CircularProgressIndicator(modifier = Modifier.height(24.dp), strokeWidth = 2.dp)
-            } else {
-                Text("注册")
-            }
-        }
+            loading = uiState.loading,
+            onClick = { viewModel.register(username.trim(), email.trim(), password) },
+        )
 
-        Spacer(modifier = Modifier.height(8.dp))
-        TextButton(onClick = onBackToLogin) {
-            Text("已有账号？返回登录")
-        }
+        Spacer(Modifier.height(6.dp))
+
+        AuthSwitchLink(
+            prompt = "已经有账号了？",
+            action = "返回登录",
+            onClick = onBackToLogin,
+        )
     }
 }

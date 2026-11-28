@@ -226,7 +226,7 @@ fun VoiceRecordButton(
         } else {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(40.dp)
                     .scale(pulseScale)
                     .clip(CircleShape)
                     .background(bgColor)
@@ -251,8 +251,8 @@ fun VoiceRecordButton(
                 Icon(
                     imageVector = if (isRecording) Icons.Default.Stop else Icons.Default.Mic,
                     contentDescription = if (isRecording) "松开转写" else "按住说话",
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(18.dp),
                 )
             }
             if (isRecording) {
