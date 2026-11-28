@@ -482,7 +482,7 @@ onMounted(loadHistory)
   justify-content: center;
   width: 48px;
   height: 48px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #171613, #2b2925);
   border-radius: var(--radius-xl);
   color: #fff;
   box-shadow: 0 8px 24px rgb(99 102 241 / 0.3);
@@ -543,7 +543,7 @@ onMounted(loadHistory)
   background: linear-gradient(135deg, #10b981, #84cc16);
 }
 .stat-icon-purple {
-  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  background: linear-gradient(135deg, #C2603E, #ec4899);
 }
 
 .stat-value {
@@ -682,12 +682,12 @@ onMounted(loadHistory)
 
 .call-btn {
   flex: 1;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #171613, #2b2925);
   border: none;
   box-shadow: 0 4px 12px rgb(99 102 241 / 0.3);
 }
 .call-btn:hover {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  background: linear-gradient(135deg, #171613, #2b2925);
   box-shadow: 0 6px 16px rgb(99 102 241 / 0.4);
 }
 

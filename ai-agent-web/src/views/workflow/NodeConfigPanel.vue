@@ -1080,7 +1080,7 @@ function onAuthChange() {
 .config-panel__form :deep(.el-divider__text) {
   font-size: 11px;
   font-weight: 700;
-  color: #6366f1;
+  color: #C2603E;
   letter-spacing: 0.5px;
   text-transform: uppercase;
   background: #fff;
@@ -1099,8 +1099,8 @@ function onAuthChange() {
 .config-panel__form :deep(.el-input__wrapper.is-focus),
 .config-panel__form :deep(.el-textarea__inner:focus) {
   box-shadow:
-    0 0 0 1px #6366f1 inset,
-    0 0 0 3px rgba(99, 102, 241, 0.12);
+    0 0 0 1px #C2603E inset,
+    0 0 0 3px rgba(194, 96, 62, 0.12);
 }
 
 .config-panel__form :deep(.el-form-item) {

@@ -76,7 +76,7 @@ function goPage(path: string) {
         </view>
         <switch
           :checked="chatStore.isWebSearchEnabled"
-          color="#6366f1"
+          color="#C2603E"
           @change="chatStore.toggleWebSearch()"
         />
       </view>
@@ -155,15 +155,15 @@ function goPage(path: string) {
   padding: $space-5;
   margin: $space-3;
   background-color: $bg-card;
+  border: 2rpx solid $border-default;
   border-radius: $radius-xl;
-  box-shadow: $shadow-sm;
 }
 
 .profile-card__avatar {
   width: 96rpx;
   height: 96rpx;
   border-radius: $radius-full;
-  background: linear-gradient(135deg, $color-primary, $color-primary-400);
+  background-color: $color-primary;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -195,17 +195,23 @@ function goPage(path: string) {
   margin-top: 4rpx;
 }
 
-/* 设置分区 */
+/* 设置分区：白色整卡 + 发丝线分隔，不用层叠阴影 */
 .settings-section {
   margin: $space-3;
+  padding: $space-1 $space-3 $space-1;
+  background-color: $bg-card;
+  border: 2rpx solid $border-default;
+  border-radius: $radius-xl;
+  overflow: hidden;
 }
 
 .settings-section__title {
   display: block;
-  font-size: $font-size-sm;
-  font-weight: $font-weight-medium;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.04em;
   color: $text-tertiary;
-  margin-bottom: $space-2;
+  margin: $space-2 0 $space-1;
   padding-left: $space-1;
 }
 
@@ -213,22 +219,13 @@ function goPage(path: string) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: $space-3 $space-4;
-  background-color: $bg-card;
-  border-radius: $radius-lg;
-  margin-bottom: 2rpx;
-
-  &:first-of-type {
-    border-radius: $radius-lg $radius-lg $radius-sm $radius-sm;
-  }
+  padding: $space-3 $space-1;
+  background-color: transparent;
+  border-bottom: 2rpx solid $border-subtle;
 
   &:last-of-type {
-    border-radius: $radius-sm $radius-sm $radius-lg $radius-lg;
+    border-bottom: none;
     margin-bottom: 0;
-  }
-
-  &:only-of-type {
-    border-radius: $radius-lg;
   }
 }
 
@@ -275,8 +272,8 @@ function goPage(path: string) {
   color: $color-danger;
   font-size: $font-size-base;
   font-weight: $font-weight-medium;
-  border-radius: $radius-lg;
-  border: 2rpx solid $color-danger-soft;
+  border-radius: $radius-full;
+  border: 2rpx solid $border-default;
 
   &:active {
     background-color: $color-danger-soft;

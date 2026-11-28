@@ -24,7 +24,7 @@ const props = withDefaults(
     title: '',
     showBack: false,
     transparent: false,
-    bgColor: '#ffffff',
+    bgColor: '#F7F6F2',
   },
 )
 
@@ -97,8 +97,11 @@ function handleBack() {
   left: 0;
   right: 0;
   z-index: 999;
+  border-bottom: 2rpx solid $border-default;
 
   &--transparent {
+    border-bottom-color: transparent;
+
     .nav-bar__title text {
       color: $text-primary;
     }
@@ -141,8 +144,9 @@ function handleBack() {
 .nav-bar__title {
   flex: 1;
   text-align: center;
-  font-size: $font-size-md;
+  font-size: 34rpx;
   font-weight: $font-weight-semibold;
+  letter-spacing: -0.01em;
   color: $text-primary;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1168,7 +1168,7 @@ onUnmounted(stopBatchProgressPolling)
   background-color: var(--bg-subtle);
 }
 .kb-item.active {
-  background-color: var(--color-primary-bg, #eef2ff);
+  background-color: var(--color-primary-bg, #F7E8E1);
   border-color: var(--color-primary);
 }
 .kb-item-name {

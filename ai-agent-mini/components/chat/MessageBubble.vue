@@ -183,42 +183,41 @@ function copyContent() {
     },
   })
 }
+
+/** 耗时格式化：≥1s 显示秒，否则毫秒 */
+function formatLatency(ms: number): string {
+  return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`
+}
 </script>
 
 <template>
-  <view class="message-bubble" :class="{ 'is-user': isUser, 'is-assistant': !isUser }" :data-message-id="message.messageId">
-    <!-- 头像 -->
-    <view class="bubble-avatar" :class="{ 'bubble-avatar--ai': !isUser }">
-      <text v-if="isThinking" class="bubble-avatar__thinking">...</text>
-      <text v-else class="bubble-avatar__text">{{ isUser ? '我' : 'AI' }}</text>
+  <view class="message-bubble" :class="{ 'is-user': isUser }" :data-message-id="message.messageId">
+    <!-- AI 星芒：赤陶浅底圆 + ✦，与 Web / Android 端一致 -->
+    <view v-if="!isUser" class="assistant-mark">
+      <text class="assistant-mark__glyph">✦</text>
     </view>
 
-    <!-- 消息体 -->
     <view class="bubble-body">
-      <!-- 角色名 -->
-      <view class="bubble-header">
-        <text class="bubble-role">{{ isUser ? '我' : 'AI 助手' }}</text>
-        <text v-if="isThinking" class="bubble-status">思考中...</text>
-        <text v-else-if="isGenerating" class="bubble-status">生成中...</text>
-      </view>
+      <!-- 思考/生成状态：气泡上方一行弱字，不占角色名 -->
+      <text v-if="isThinking" class="bubble-status">正在思考…</text>
+      <text v-else-if="isGenerating" class="bubble-status">生成中…</text>
 
-      <!-- 消息内容 -->
-      <!-- 用户消息：纯文本气泡 -->
+      <!-- 用户消息：右侧柔和气泡 -->
       <view v-if="isUser" class="bubble-content bubble-content--user">
         <rich-text :nodes="userText" class="bubble-user-text" />
       </view>
 
-      <!-- AI 消息：Markdown 渲染 -->
+      <!-- AI 消息：直排 Markdown，不套壳 -->
       <view v-else class="bubble-content bubble-content--ai">
         <rich-text v-if="renderedHtml" :nodes="renderedHtml" class="markdown-body" />
-        <text v-else-if="isThinking" class="bubble-thinking">正在思考...</text>
+        <text v-else-if="isThinking" class="bubble-thinking">正在思考…</text>
       </view>
 
-      <!-- 网络搜索来源 -->
+      <!-- 网络搜索来源：胶囊 chips -->
       <view v-if="sources.length" class="bubble-sources">
-        <text class="sources-title">引用来源</text>
+        <text class="sources-title">参考来源</text>
         <view v-for="s in sources" :key="s.url" class="source-item">
-          <text class="source-text">[{{ s.index }}] {{ s.host }}</text>
+          <text class="source-text">{{ s.host }}</text>
         </view>
       </view>
 
@@ -230,9 +229,9 @@ function copyContent() {
 
       <!-- 底部操作 -->
       <view class="bubble-footer">
-        <text v-if="message.latencyMs" class="bubble-latency">{{ message.latencyMs }}ms</text>
-        <text class="bubble-copy" @tap="copyContent">复制</text>
-        <text class="bubble-copy" @tap="translateContent">{{ translating ? '翻译中' : '译' }}</text>
+        <text class="bubble-action" @tap="copyContent">复制</text>
+        <text class="bubble-action" @tap="translateContent">{{ translating ? '翻译中' : '译' }}</text>
+        <text v-if="message.latencyMs" class="bubble-latency">{{ formatLatency(message.latencyMs) }}</text>
       </view>
     </view>
   </view>
@@ -241,41 +240,34 @@ function copyContent() {
 <style lang="scss" scoped>
 @import '@/styles/tokens.scss';
 
+/* 用户右侧气泡，AI 直排；与 Web 端 MessageBubble 一致 */
 .message-bubble {
   display: flex;
   gap: $space-2;
-  padding: $space-2 $space-3;
+  padding: 8rpx 0;
 }
 
-.bubble-avatar {
-  width: 64rpx;
-  height: 64rpx;
+.message-bubble.is-user {
+  justify-content: flex-end;
+}
+
+/* AI 星芒 26px（52rpx）：赤陶浅底 + 强调色 ✦ */
+.assistant-mark {
+  width: 52rpx;
+  height: 52rpx;
   border-radius: $radius-full;
-  background-color: $bg-subtle;
+  flex-shrink: 0;
+  margin-top: 4rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-
-  &--ai {
-    background-color: $color-primary-100;
-  }
+  background-color: $color-accent-soft;
 }
 
-.bubble-avatar__text {
-  font-size: $font-size-xs;
-  font-weight: $font-weight-semibold;
-  color: $text-secondary;
-}
-
-.bubble-avatar--ai .bubble-avatar__text {
-  color: $color-primary;
-}
-
-.bubble-avatar__thinking {
-  font-size: $font-size-base;
-  color: $color-primary;
-  font-weight: $font-weight-bold;
+.assistant-mark__glyph {
+  font-size: 28rpx;
+  line-height: 1;
+  color: $color-accent;
 }
 
 .bubble-body {
@@ -283,137 +275,120 @@ function copyContent() {
   min-width: 0;
 }
 
-.bubble-header {
+.is-user .bubble-body {
+  flex: 0 1 auto;
   display: flex;
-  align-items: center;
-  gap: $space-1;
-  margin-bottom: 4rpx;
-}
-
-.bubble-role {
-  font-size: $font-size-sm;
-  font-weight: $font-weight-semibold;
-  color: $text-secondary;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 82%;
 }
 
 .bubble-status {
+  display: block;
   font-size: $font-size-xs;
   color: $text-tertiary;
+  margin-bottom: 6rpx;
 }
 
-/* 用户消息气泡 */
+/* 用户气泡：柔和底 + 右下角 6px 收口，不用主色大块填充 */
 .bubble-content--user {
-  background-color: $color-primary;
   padding: $space-2 $space-3;
-  border-radius: $radius-md;
-  border-bottom-right-radius: $radius-sm;
+  background-color: $bg-subtle;
+  border: 2rpx solid $border-default;
+  border-radius: $radius-bubble $radius-bubble 12rpx $radius-bubble;
   display: inline-block;
 }
 
 .bubble-user-text {
   font-size: $font-size-base;
-  color: $text-inverse;
-  line-height: $line-height-relaxed;
+  color: $text-primary;
+  line-height: $line-height-normal;
   word-break: break-word;
 }
 
-/* AI 消息气泡 */
+/* AI 直排正文：无卡片、无描边、无内边距 */
 .bubble-content--ai {
-  background-color: $bg-card;
-  padding: $space-2 $space-3;
-  border: 2rpx solid $border-default;
-  border-radius: $radius-md;
-  border-bottom-left-radius: $radius-sm;
+  font-size: $font-size-md;
+  line-height: $line-height-relaxed;
 }
 
 .bubble-thinking {
   font-size: $font-size-base;
   color: $text-tertiary;
-  font-style: italic;
 }
 
-/* 网络搜索来源 */
+/* 参考来源：一行标题 + 胶囊 */
 .bubble-sources {
   display: flex;
   flex-wrap: wrap;
   gap: $space-1;
   margin-top: $space-2;
-  padding: $space-2;
-  background-color: $bg-subtle;
-  border-radius: $radius-sm;
 }
 
 .sources-title {
-  font-size: $font-size-xs;
-  color: $text-secondary;
-  font-weight: $font-weight-semibold;
   width: 100%;
+  font-size: $font-size-xs;
+  color: $text-tertiary;
 }
 
 .source-item {
-  padding: 2rpx $space-2;
+  padding: 4rpx $space-2;
   background-color: $bg-card;
-  border-radius: $radius-sm;
+  border: 2rpx solid $border-default;
+  border-radius: $radius-full;
+  max-width: 360rpx;
 }
 
 .source-text {
-  font-size: 20rpx;
-  color: $color-primary;
+  font-size: $font-size-xs;
+  color: $text-secondary;
 }
 
-/* 底部 */
+/* 底部操作：默认弱显，触达即可 */
 .bubble-footer {
   display: flex;
   align-items: center;
-  gap: $space-2;
-  margin-top: 4rpx;
+  gap: $space-3;
+  margin-top: 8rpx;
+}
+
+.bubble-action {
+  font-size: $font-size-xs;
+  color: $text-tertiary;
+  padding: 4rpx 0;
+
+  &:active {
+    color: $color-accent;
+  }
 }
 
 .bubble-latency {
   font-size: 20rpx;
-  color: $text-tertiary;
+  color: $text-quaternary;
 }
 
+/* 译文卡片 */
 .bubble-translation {
-  margin-top: 8rpx;
-  padding: $space-2;
+  margin-top: $space-1;
+  padding: $space-2 $space-3;
   background-color: $bg-subtle;
-  border-radius: $radius-sm;
+  border: 2rpx solid $border-default;
+  border-radius: $radius-xl;
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 8rpx;
 }
 
 .bubble-translation__text {
   font-size: $font-size-sm;
   color: $text-secondary;
-  line-height: 1.5;
+  line-height: $line-height-relaxed;
 }
 
 .bubble-translation__hide {
-  font-size: 20rpx;
-  color: $color-primary;
+  font-size: $font-size-xs;
+  color: $color-accent;
   align-self: flex-end;
-}
-
-.bubble-copy {
-  font-size: 20rpx;
-  color: $text-tertiary;
-
-  &:active {
-    color: $color-primary;
-  }
-}
-
-/* 用户消息右对齐 */
-.is-user {
-  flex-direction: row-reverse;
-
-  .bubble-body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-  }
 }
 </style>
 
@@ -459,8 +434,10 @@ function copyContent() {
 
   /* 引用 */
   blockquote {
-    border-left: 6rpx solid $color-primary;
-    padding-left: $space-3;
+    border-left: 6rpx solid $color-accent;
+    background-color: $color-accent-soft;
+    padding: $space-2 $space-3;
+    border-radius: 0 $radius-sm $radius-sm 0;
     margin: $space-2 0;
     color: $text-secondary;
   }
@@ -471,8 +448,8 @@ function copyContent() {
     font-size: 26rpx;
   }
   .inline-code {
-    background-color: $bg-subtle;
-    color: $color-primary-700;
+    background-color: $color-accent-soft;
+    color: $color-accent-strong;
     padding: 2rpx 8rpx;
     border-radius: $radius-sm;
     font-family: $font-mono;
@@ -481,7 +458,7 @@ function copyContent() {
 
   /* 代码块 */
   .code-block {
-    background: #1e1e2e;
+    background: #1b1a17;
     border-radius: $radius-md;
     margin: $space-2 0;
     overflow: hidden;
@@ -502,7 +479,7 @@ function copyContent() {
   .code-block code {
     font-family: $font-mono;
     font-size: 26rpx;
-    color: #cdd6f4;
+    color: #e8e4da;
     line-height: $line-height-relaxed;
   }
 
@@ -532,7 +509,7 @@ function copyContent() {
 
   /* 链接 */
   a {
-    color: $color-primary;
+    color: $color-accent-strong;
     text-decoration: none;
   }
 

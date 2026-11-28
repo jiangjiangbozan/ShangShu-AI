@@ -8,8 +8,7 @@
  * 渲染管线：marked（GFM + breaks 同步解析） → highlight.js 代码高亮 → DOMPurify 净化（防 XSS）。
  */
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { ElIcon, ElMessage } from 'element-plus'
-import { CopyDocument, Loading, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import { marked, type Tokens } from 'marked'
 import DOMPurify, { type Config as PurifyConfig } from 'dompurify'
 import hljs from 'highlight.js/lib/core'
@@ -187,6 +186,11 @@ function copyContent() {
   )
 }
 
+/** 耗时展示：超过 1 秒换成秒，和 Android 端一致 */
+function formatLatency(ms: number): string {
+  return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`
+}
+
 /** 链接点击拦截：外部链接新窗口打开，避免 SPA 跳转 */
 const bubbleRef = ref<HTMLDivElement>()
 watch(
@@ -210,23 +214,15 @@ watch(
 
 <template>
   <div class="message-bubble" :class="{ 'is-user': isUser, 'is-assistant': !isUser }" :data-message-id="message.messageId">
-    <div class="bubble-avatar">
-      <el-icon :size="22">
-        <Loading v-if="isThinking" />
-        <span v-else-if="isUser" class="avatar-text">我</span>
-        <span v-else class="avatar-text">AI</span>
-      </el-icon>
-    </div>
+    <!-- AI 侧只留一个小星芒标记，不给回答套气泡（对齐 ChatGPT / Android 端） -->
+    <div v-if="!isUser" class="assistant-mark" aria-hidden="true">✦</div>
     <div class="bubble-body">
-      <div class="bubble-header">
-        <span class="bubble-role">{{ isUser ? '我' : 'AI 助手' }}</span>
-        <span v-if="isThinking" class="bubble-status">思考中…</span>
-        <span v-else-if="isGenerating" class="bubble-status">生成中…</span>
-      </div>
+      <div v-if="isThinking" class="bubble-status">正在思考…</div>
+      <div v-else-if="isGenerating" class="bubble-status">正在生成…</div>
       <div ref="bubbleRef" class="bubble-content" v-html="renderedContent" />
       <!-- 网络搜索引用来源（webSearch 增强时展示） -->
       <div v-if="sources.length" class="bubble-sources">
-        <span class="sources-title">🌐 引用来源</span>
+        <span class="sources-title">参考来源</span>
         <a
           v-for="s in sources"
           :key="s.url"
@@ -236,12 +232,12 @@ watch(
           class="source-link"
           :title="s.url"
         >
-          [{{ s.index }}] {{ s.host }}
+          {{ s.index }} · {{ s.host }}
         </a>
       </div>
       <!-- 知识库 RAG 引用来源标注（启用 RAG 时展示，点击展开分片内容） -->
       <div v-if="references.length" class="bubble-references">
-        <span class="sources-title">📚 知识库引用</span>
+        <span class="sources-title">知识库引用</span>
         <div
           v-for="(ref, i) in references"
           :key="ref.docId + '-' + i"
@@ -249,25 +245,18 @@ watch(
           @click="toggleReference(i)"
         >
           <div class="reference-head">
-            <span class="reference-index">[{{ i + 1 }}]</span>
+            <span class="reference-index">{{ i + 1 }}</span>
             <span class="reference-docid" :title="ref.docId">doc: {{ ref.docId }}</span>
-            <el-tag size="small" type="warning" class="reference-score">
-              相似度 {{ scorePercent(ref.score) }}
-            </el-tag>
-            <el-icon class="reference-arrow" :class="{ expanded: expandedRefs.has(i) }">
-              <component :is="expandedRefs.has(i) ? ArrowUp : ArrowDown" />
-            </el-icon>
+            <span class="reference-score">相似度 {{ scorePercent(ref.score) }}</span>
+            <span class="reference-arrow" :class="{ expanded: expandedRefs.has(i) }">▾</span>
           </div>
           <div v-if="expandedRefs.has(i)" class="reference-content">{{ ref.content }}</div>
         </div>
       </div>
       <div class="bubble-footer">
-        <el-button text size="small" @click="copyContent">
-          <el-icon><CopyDocument /></el-icon>
-          <span>复制</span>
-        </el-button>
+        <button type="button" class="bubble-action" @click="copyContent">复制</button>
         <span v-if="props.message.latencyMs" class="bubble-latency">
-          {{ props.message.latencyMs }}ms
+          {{ formatLatency(props.message.latencyMs) }}
         </span>
       </div>
     </div>
@@ -275,208 +264,290 @@ watch(
 </template>
 
 <style scoped>
+/* ============ 版式：用户右侧气泡，AI 直排正文 ============ */
 .message-bubble {
   display: flex;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  gap: 12px;
+  padding: 10px 0;
 }
-.bubble-avatar {
-  width: 32px;
-  height: 32px;
+.message-bubble.is-user {
+  justify-content: flex-end;
+}
+
+/* AI 星芒：26px 赤陶浅底圆 + 强调色符号，和 Android 端 AssistantMark 对齐 */
+.assistant-mark {
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-primary-bg, #e8f0ff);
-  color: var(--color-primary);
-  flex-shrink: 0;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 14px;
+  line-height: 1;
 }
-.avatar-text {
-  font-size: 12px;
-  font-weight: 600;
-}
+
 .bubble-body {
   flex: 1;
   min-width: 0;
+  max-width: 880px;
 }
-.bubble-header {
+.is-user .bubble-body {
+  flex: 0 1 auto;
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: 4px;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: min(560px, 82%);
 }
-.bubble-role {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
+
 .bubble-status {
   font-size: 12px;
   color: var(--text-tertiary);
-  font-style: italic;
+  margin-bottom: 6px;
 }
+
 .bubble-content {
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: var(--line-height-relaxed);
   color: var(--text-primary);
   word-break: break-word;
 }
 
-/* 用户消息样式：右对齐气泡 */
-.is-user .bubble-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
+/* 用户气泡：柔和底 + 右下角收口，不用主色大块填充 */
 .is-user .bubble-content {
-  background: var(--color-primary);
-  color: white;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  border-bottom-right-radius: var(--radius-sm);
-}
-
-/* AI 消息样式：左对齐气泡 */
-.is-assistant .bubble-content {
-  background: var(--bg-card, #fff);
-  padding: var(--space-2) var(--space-3);
+  padding: 10px 14px;
+  background: var(--bg-subtle);
   border: 1px solid var(--border-default);
-  border-bottom-left-radius: var(--radius-sm);
+  border-radius: var(--radius-bubble) var(--radius-bubble) 6px var(--radius-bubble);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: var(--line-height-normal);
 }
 
-/* Markdown 渲染样式 */
+/* ============ Markdown 排版 ============ */
 .bubble-content :deep(pre) {
-  background: #1e1e2e;
-  color: #cdd6f4;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
+  background: #1b1a17;
+  color: #e8e4da;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
   overflow-x: auto;
-  margin: var(--space-2) 0;
+  margin: var(--space-3) 0;
+}
+.bubble-content :deep(pre code) {
+  background: transparent;
+  color: inherit;
+  padding: 0;
 }
 .bubble-content :deep(code) {
-  font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  padding: 2px 6px;
+  border-radius: 6px;
 }
 .bubble-content :deep(p) {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 10px;
 }
 .bubble-content :deep(p:last-child) {
   margin-bottom: 0;
 }
+.bubble-content :deep(h1),
+.bubble-content :deep(h2),
+.bubble-content :deep(h3),
+.bubble-content :deep(h4) {
+  margin: 20px 0 8px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
+}
+.bubble-content :deep(h1) { font-size: 24px; }
+.bubble-content :deep(h2) { font-size: 20px; }
+.bubble-content :deep(h3) { font-size: 17px; }
+.bubble-content :deep(h4) { font-size: 15px; }
 .bubble-content :deep(ul),
 .bubble-content :deep(ol) {
   padding-left: var(--space-5);
-  margin: var(--space-2) 0;
+  margin: 8px 0 12px;
+}
+.bubble-content :deep(li) {
+  margin-bottom: 4px;
 }
 .bubble-content :deep(blockquote) {
-  border-left: 3px solid var(--color-primary);
-  padding-left: var(--space-3);
-  margin: var(--space-2) 0;
+  border-left: 2px solid var(--color-accent);
+  background: var(--color-accent-soft);
+  padding: 8px 14px;
+  margin: 12px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   color: var(--text-secondary);
 }
+.bubble-content :deep(table) {
+  border-collapse: collapse;
+  margin: 12px 0;
+  width: 100%;
+}
+.bubble-content :deep(th),
+.bubble-content :deep(td) {
+  border: 1px solid var(--border-default);
+  padding: 6px 10px;
+  font-size: 13px;
+  text-align: left;
+}
+.bubble-content :deep(th) {
+  background: var(--bg-subtle);
+  font-weight: var(--font-weight-medium);
+}
+.bubble-content :deep(a) {
+  color: var(--color-accent-strong);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.bubble-content :deep(a:hover) {
+  border-bottom-color: var(--color-accent);
+}
 
+/* ============ 操作行：默认半透明，悬停变清晰 ============ */
 .bubble-footer {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
-  opacity: 0;
+  gap: 12px;
+  margin-top: 6px;
+  opacity: 0.55;
   transition: opacity var(--transition-fast);
 }
 .message-bubble:hover .bubble-footer {
   opacity: 1;
 }
 
-.bubble-latency {
-  font-size: 11px;
+.bubble-action {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 12px;
   color: var(--text-tertiary);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+.bubble-action:hover {
+  color: var(--color-accent);
 }
 
-/* 网络搜索引用来源 */
+.bubble-latency {
+  font-size: 11px;
+  color: var(--text-quaternary);
+}
+
+/* ============ 搜索来源：胶囊 chips ============ */
 .bubble-sources {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--bg-page, #f5f7fa);
-  border-radius: var(--radius-sm);
-  font-size: 12px;
+  gap: 8px;
+  margin-top: 12px;
 }
 .sources-title {
-  color: var(--text-secondary);
-  font-weight: 600;
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-tertiary);
 }
 .source-link {
-  color: var(--color-primary);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
   text-decoration: none;
-  max-width: 180px;
+  max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 .source-link:hover {
-  text-decoration: underline;
+  color: var(--color-accent-strong);
+  border-color: var(--color-accent);
+  text-decoration: none;
 }
 
-/* 知识库 RAG 引用来源标注 */
+/* ============ 知识库引用：一张柔和卡片 + 分条 ============ */
 .bubble-references {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--bg-page, #f5f7fa);
-  border-radius: var(--radius-sm);
-  font-size: 12px;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
 }
 .reference-item {
-  border: 1px solid var(--border-color, #e4e7ed);
   border-radius: var(--radius-sm);
-  padding: var(--space-2);
+  padding: 6px 8px;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background var(--transition-fast);
 }
 .reference-item:hover {
-  background: rgba(64, 158, 255, 0.06);
+  background: rgba(194, 96, 62, 0.06);
 }
 .reference-head {
   display: flex;
   align-items: center;
   gap: 8px;
+  font-size: 12px;
 }
 .reference-index {
-  color: var(--text-secondary);
-  font-weight: 600;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
 }
 .reference-docid {
-  color: var(--color-primary);
-  max-width: 200px;
+  color: var(--text-secondary);
+  max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .reference-score {
   margin-left: auto;
+  color: var(--text-tertiary);
 }
 .reference-arrow {
   color: var(--text-tertiary);
-  transition: transform 0.2s;
+  transition: transform var(--transition-fast);
 }
 .reference-arrow.expanded {
   transform: rotate(180deg);
 }
 .reference-content {
-  margin-top: var(--space-2);
-  padding: var(--space-2);
-  background: var(--bg-page, #f5f7fa);
-  border-radius: var(--radius-xs);
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.65;
   max-height: 220px;
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+@media (max-width: 768px) {
+  .is-user .bubble-body {
+    max-width: 86%;
+  }
+  .bubble-content {
+    font-size: 14px;
+  }
 }
 </style>

@@ -101,13 +101,13 @@ function openApp(publicCode: string) {
 
 .app-list__scan {
   margin: 0;
-  height: 76rpx;
-  line-height: 76rpx;
+  height: 80rpx;
+  line-height: 80rpx;
   font-size: $font-size-base;
   color: $text-inverse;
   background-color: $color-primary;
   border: none;
-  border-radius: $radius-lg;
+  border-radius: $radius-full;
 
   &::after {
     border: none;
@@ -142,8 +142,12 @@ function openApp(publicCode: string) {
   padding: $space-4;
   margin-bottom: $space-3;
   background-color: $bg-card;
+  border: 2rpx solid $border-default;
   border-radius: $radius-xl;
-  box-shadow: $shadow-xs;
+}
+
+.app-card:active {
+  background-color: $bg-hover;
 }
 
 .app-card__head {
@@ -161,8 +165,8 @@ function openApp(publicCode: string) {
 
 .app-card__type {
   font-size: $font-size-xs;
-  color: $color-primary;
-  background-color: $bg-subtle;
+  color: $color-accent-strong;
+  background-color: $color-accent-soft;
   padding: 4rpx 12rpx;
   border-radius: $radius-full;
 }

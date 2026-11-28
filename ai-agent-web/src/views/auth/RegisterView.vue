@@ -254,7 +254,7 @@ function goLogin() {
   align-items: center;
   justify-content: center;
   padding: var(--space-6);
-  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #eff6ff 100%);
+  background: linear-gradient(135deg, #f7f6f2 0%, #f2f0ea 50%, #efede6 100%);
 }
 
 .auth-card {
@@ -278,7 +278,7 @@ function goLogin() {
   text-align: center;
 }
 .logo-avatar {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #171613, #2b2925);
   color: #fff;
   box-shadow: 0 8px 24px rgb(99 102 241 / 0.35);
 }
@@ -319,12 +319,12 @@ function goLogin() {
 
 .submit-btn {
   width: 100%;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #171613, #2b2925);
   border: none;
   box-shadow: 0 4px 12px rgb(99 102 241 / 0.3);
 }
 .submit-btn:hover {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  background: linear-gradient(135deg, #171613, #2b2925);
   box-shadow: 0 6px 16px rgb(99 102 241 / 0.4);
 }
 

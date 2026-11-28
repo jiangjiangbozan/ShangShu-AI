@@ -89,13 +89,13 @@ a:hover {
 
 /* ============ 选中文本 ============ */
 ::selection {
-  background-color: var(--color-primary-200);
-  color: var(--color-primary-900);
+  background-color: var(--color-accent-soft);
+  color: var(--text-primary);
 }
 
 /* ============ 焦点可见性（可访问性） ============ */
 :focus-visible {
-  outline: 2px solid var(--color-primary-500);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 

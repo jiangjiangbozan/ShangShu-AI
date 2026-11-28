@@ -133,21 +133,25 @@ function formatTime(dateStr: string): string {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--bg-card);
+  background: var(--bg-page);
   border-right: 1px solid var(--border-default);
 }
 
 .session-list-header {
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-3);
   border-bottom: 1px solid var(--border-default);
 }
 
 .new-session-btn {
   width: 100%;
+  height: 38px;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-medium);
 }
 
 .session-scrollbar {
   flex: 1;
+  padding: var(--space-2) var(--space-2) var(--space-3);
 }
 
 .session-empty {
@@ -178,21 +182,26 @@ function formatTime(dateStr: string): string {
   font-size: 12px !important;
 }
 
+/* 会话行：圆角块 + 选中白色底，左侧一条 2px 赤陶线 */
 .session-item {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  margin: 2px 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
   cursor: pointer;
-  border-bottom: 1px solid var(--border-subtle);
   transition: background-color var(--transition-fast);
 }
 .session-item:hover {
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-hover);
 }
 .session-item.active {
-  background-color: var(--color-primary-light);
-  border-left: 3px solid var(--color-primary);
+  background-color: var(--bg-card);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+.session-item.active .session-title {
+  font-weight: var(--font-weight-semibold);
 }
 
 .session-info {
@@ -211,12 +220,12 @@ function formatTime(dateStr: string): string {
 .session-meta {
   display: flex;
   gap: var(--space-2);
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: 3px;
+  font-size: 11px;
   color: var(--text-tertiary);
 }
 .session-model {
-  color: var(--color-primary);
+  color: var(--text-tertiary);
 }
 
 .delete-btn {

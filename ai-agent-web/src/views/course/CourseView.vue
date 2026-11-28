@@ -159,7 +159,7 @@ function scrollToBottom() {
 }
 
 .course-msg--user .course-msg__content {
-  background: #6366f1;
+  background: #C2603E;
   color: #fff;
 }
 

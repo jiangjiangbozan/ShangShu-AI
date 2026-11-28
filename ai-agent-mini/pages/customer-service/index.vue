@@ -325,7 +325,7 @@ const hitRate = computed(() =>
   padding: $space-4;
   background-color: $bg-card;
   border-radius: $radius-xl;
-  box-shadow: $shadow-xs;
+  border: 2rpx solid $border-default;
 }
 
 .cs-card__title {

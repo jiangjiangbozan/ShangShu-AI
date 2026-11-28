@@ -361,8 +361,8 @@ onMounted(loadData)
 }
 .run-detail__back:hover {
   border-color: #c7d2fe;
-  color: #4f46e5;
-  background: #eef2ff;
+  color: #A34E31;
+  background: #F7E8E1;
 }
 .run-detail__meta {
   flex: 1;
@@ -378,7 +378,7 @@ onMounted(loadData)
   padding: 2px 8px;
   border-radius: 6px;
   font-size: 12px;
-  color: #4f46e5;
+  color: #A34E31;
   font-family: var(--font-mono);
 }
 .run-detail__sub {

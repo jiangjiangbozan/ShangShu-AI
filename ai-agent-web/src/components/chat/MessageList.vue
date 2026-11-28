@@ -109,7 +109,8 @@ onMounted(() => scrollToBottom())
 
       <!-- 空状态 -->
       <div v-else-if="chatStore.messages.length === 0" class="message-empty">
-        <p>开始一段新对话吧</p>
+        <span class="message-empty-mark">✦</span>
+        <p>开始问点什么吧</p>
       </div>
 
       <!-- 消息列表 -->
@@ -155,14 +156,35 @@ onMounted(() => scrollToBottom())
 
 .message-empty {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   height: 100%;
   color: var(--text-tertiary);
-  font-size: 15px;
+  font-size: 14px;
+}
+.message-empty-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 16px;
+}
+.message-empty p {
+  margin: 0;
 }
 
 .message-items {
-  padding: var(--space-2) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px 24px 8px;
 }
 </style>

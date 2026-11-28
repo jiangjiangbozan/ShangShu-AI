@@ -85,7 +85,8 @@ function handleDelete() {
   align-items: center;
   padding: $space-3 $space-4;
   margin: 0 $space-3;
-  border-radius: $radius-lg;
+  border: 2rpx solid $border-default;
+  border-radius: $radius-xl;
   background-color: $bg-card;
   margin-bottom: $space-2;
   transition: background-color $transition-fast;
@@ -95,8 +96,13 @@ function handleDelete() {
   }
 
   &--active {
-    background-color: $color-primary-50;
-    border-left: 6rpx solid $color-primary;
+    background-color: $bg-card;
+    border-color: $border-strong;
+    box-shadow: inset 6rpx 0 0 $color-accent;
+
+    .session-card__title {
+      font-weight: $font-weight-semibold;
+    }
   }
 }
 
@@ -134,14 +140,14 @@ function handleDelete() {
   min-width: 40rpx;
   height: 40rpx;
   border-radius: $radius-full;
-  background-color: $color-primary-100;
+  background-color: $color-accent-soft;
   @include flex-center;
   margin-left: $space-2;
 }
 
 .session-card__badge-text {
   font-size: 20rpx;
-  color: $color-primary;
+  color: $color-accent-strong;
   font-weight: $font-weight-semibold;
 }
 </style>

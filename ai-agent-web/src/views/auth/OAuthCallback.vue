@@ -90,7 +90,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #eff6ff 100%);
+  background: linear-gradient(135deg, #f7f6f2 0%, #f2f0ea 50%, #efede6 100%);
 }
 
 .status {

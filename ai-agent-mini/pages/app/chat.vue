@@ -148,25 +148,41 @@ function stopMessage() {
         <view
           v-for="(message, index) in messages"
           :key="index"
-          class="message"
-          :class="message.role === 'user' ? 'message--user' : 'message--assistant'"
+          class="message-row"
+          :class="message.role === 'user' ? 'is-user' : 'is-assistant'"
         >
-          <text class="message__role">{{ message.role === 'user' ? '我' : 'AI' }}</text>
-          <text class="message__content">{{ message.content || '生成中...' }}</text>
+          <view v-if="message.role !== 'user'" class="assistant-mark"><text>✦</text></view>
+          <view class="message" :class="message.role === 'user' ? 'message--user' : 'message--assistant'">
+            <text class="message__content">{{ message.content || '生成中…' }}</text>
+          </view>
         </view>
       </view>
     </scroll-view>
 
     <view class="public-app__input">
-      <textarea
-        v-model="inputText"
-        class="public-app__textarea"
-        placeholder="输入你的问题"
-        :auto-height="true"
-        :maxlength="2000"
-      />
-      <button v-if="sending" class="public-app__send" @tap="stopMessage">停止</button>
-      <button v-else class="public-app__send" :disabled="!inputText.trim()" @tap="sendMessage">发送</button>
+      <view class="composer">
+        <textarea
+          v-model="inputText"
+          class="public-app__textarea"
+          placeholder="输入你的问题…"
+          :auto-height="true"
+          :maxlength="2000"
+        />
+        <view class="composer__bar">
+          <view class="composer-spacer" />
+          <view v-if="sending" class="composer__send composer__send--stop" @tap="stopMessage">
+            <text class="composer__send-glyph">■</text>
+          </view>
+          <view
+            v-else
+            class="composer__send"
+            :class="{ 'is-active': inputText.trim() }"
+            @tap="sendMessage"
+          >
+            <text class="composer__send-glyph">↑</text>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 </template>
@@ -186,7 +202,7 @@ function stopMessage() {
   padding: $space-3;
   color: $color-danger;
   background-color: $color-danger-soft;
-  border-radius: $radius-lg;
+  border-radius: $radius-xl;
   font-size: $font-size-sm;
 }
 
@@ -202,8 +218,9 @@ function stopMessage() {
 
 .public-app__empty-title {
   display: block;
-  font-size: $font-size-lg;
+  font-size: 48rpx;
   font-weight: $font-weight-semibold;
+  letter-spacing: -0.02em;
   color: $text-primary;
 }
 
@@ -220,67 +237,127 @@ function stopMessage() {
   gap: $space-3;
 }
 
+/* 用户右侧柔和气泡，AI 直排 + 星芒 */
+.message-row {
+  display: flex;
+  gap: $space-2;
+  align-items: flex-start;
+}
+
+.message-row.is-user {
+  justify-content: flex-end;
+}
+
+.assistant-mark {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: $radius-full;
+  flex-shrink: 0;
+  background-color: $color-accent-soft;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text {
+    font-size: 28rpx;
+    line-height: 1;
+    color: $color-accent;
+  }
+}
+
 .message {
-  padding: $space-3;
-  border-radius: $radius-lg;
+  padding: $space-2 $space-3;
+  border-radius: $radius-bubble;
   background-color: $bg-card;
 }
 
 .message--user {
-  align-self: flex-end;
-  background-color: $color-primary;
+  max-width: 82%;
+  background-color: $bg-subtle;
+  border: 2rpx solid $border-default;
+  border-bottom-right-radius: 12rpx;
 }
 
-.message__role {
-  display: block;
-  margin-bottom: 4rpx;
-  font-size: $font-size-xs;
-  color: $text-tertiary;
-}
-
-.message--user .message__role,
-.message--user .message__content {
-  color: $text-inverse;
+.message--assistant {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background-color: transparent;
 }
 
 .message__content {
-  font-size: $font-size-sm;
+  font-size: $font-size-md;
+  line-height: $line-height-relaxed;
   color: $text-primary;
   white-space: pre-wrap;
-  word-break: break-all;
+  word-break: break-word;
 }
 
+/* 悬浮 composer */
 .public-app__input {
-  display: flex;
-  align-items: flex-end;
-  gap: $space-2;
-  padding: $space-3;
+  padding: $space-2 $space-3;
+  background-color: $bg-page;
+  border-top: 2rpx solid $border-default;
+}
+
+.composer {
+  padding: $space-1 $space-2 $space-2;
   background-color: $bg-card;
-  border-top: 1rpx solid $border-default;
+  border: 2rpx solid $border-default;
+  border-radius: $radius-composer;
 }
 
 .public-app__textarea {
-  flex: 1;
+  width: 100%;
   min-height: 72rpx;
-  padding: $space-2 $space-3;
-  background-color: $bg-subtle;
-  border-radius: $radius-lg;
-  font-size: $font-size-sm;
+  padding: $space-1 $space-2;
+  font-size: $font-size-base;
+  line-height: $line-height-normal;
+  color: $text-primary;
+  background-color: transparent;
+  box-sizing: border-box;
 }
 
-.public-app__send {
-  margin: 0;
-  height: 72rpx;
-  line-height: 72rpx;
-  padding: 0 $space-4;
-  font-size: $font-size-sm;
-  color: $text-inverse;
-  background-color: $color-primary;
-  border: none;
-  border-radius: $radius-lg;
+.composer__bar {
+  display: flex;
+  align-items: center;
+  padding: 0 4rpx;
+}
 
-  &::after {
-    border: none;
+.composer-spacer {
+  flex: 1;
+}
+
+.composer__send {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: $radius-full;
+  background-color: $bg-subtle;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.is-active {
+    background-color: $color-primary;
+
+    .composer__send-glyph {
+      color: $text-inverse;
+    }
   }
+
+  &--stop {
+    background-color: $color-danger-soft;
+
+    .composer__send-glyph {
+      color: $color-danger;
+      font-size: $font-size-xs;
+    }
+  }
+}
+
+.composer__send-glyph {
+  font-size: $font-size-lg;
+  line-height: 1;
+  color: $text-tertiary;
 }
 </style>

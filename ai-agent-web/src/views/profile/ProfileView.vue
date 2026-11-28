@@ -357,7 +357,7 @@ onMounted(() => {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #171613, #2b2925);
   color: #fff;
   display: flex;
   align-items: center;

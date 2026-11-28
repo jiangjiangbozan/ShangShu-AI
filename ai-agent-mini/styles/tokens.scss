@@ -1,65 +1,72 @@
 /**
  * Design Tokens（SCSS 变量版）
  *
- * 与 Web 端 design-tokens.css 保持视觉一致性。
+ * 三端统一设计语言：ChatGPT 的结构 + Claude 的纸感。
+ * 与 Web 端 design-tokens.css、Android 端 ui/theme/Color.kt 逐值对齐。
  * 单位：颜色无单位 / 间距用 rpx（小程序 750rpx = 屏幕宽度）。
  * Web 端 px 值 × 2 = 小程序 rpx 值（基于 375px 设计稿）。
  */
 
-/* ============ 品牌色板 ============ */
-$color-primary: #6366f1;
-$color-primary-50: #eef2ff;
-$color-primary-100: #e0e7ff;
-$color-primary-200: #c7d2fe;
-$color-primary-300: #a5b4fc;
-$color-primary-400: #818cf8;
-$color-primary-500: #6366f1;
-$color-primary-600: #4f46e5;
-$color-primary-700: #4338ca;
-$color-primary-800: #3730a3;
-$color-primary-900: #312e81;
+/* ============ 品牌色板（墨黑主色 + 暖灰阶） ============ */
+$color-primary: #171613;
+$color-primary-50: #f7f6f2;
+$color-primary-100: #efede6;
+$color-primary-200: #e6e2d9;
+$color-primary-300: #d5d0c4;
+$color-primary-400: #b3ada0;
+$color-primary-500: #171613;
+$color-primary-600: #2b2925;
+$color-primary-700: #3d3a33;
+$color-primary-800: #5e5b54;
+$color-primary-900: #8c887f;
 
-/* ============ 中性色板 ============ */
-$color-gray-50: #f9fafb;
-$color-gray-100: #f3f4f6;
-$color-gray-200: #e5e7eb;
-$color-gray-300: #d1d5db;
-$color-gray-400: #9ca3af;
-$color-gray-500: #6b7280;
-$color-gray-600: #4b5563;
-$color-gray-700: #374151;
-$color-gray-800: #1f2937;
-$color-gray-900: #111827;
+/* ============ 强调色（赤陶，单一强调色） ============ */
+$color-accent: #c2603e;
+$color-accent-strong: #a34e31;
+$color-accent-soft: #f7e8e1;
 
-/* ============ 语义色 ============ */
-$color-success: #10b981;
-$color-success-soft: #d1fae5;
-$color-warning: #f59e0b;
-$color-warning-soft: #fef3c7;
-$color-danger: #ef4444;
-$color-danger-soft: #fee2e2;
-$color-info: #3b82f6;
-$color-info-soft: #dbeafe;
+/* ============ 中性色板（暖灰） ============ */
+$color-gray-50: #f7f6f2;
+$color-gray-100: #f2f0ea;
+$color-gray-200: #e6e2d9;
+$color-gray-300: #d5d0c4;
+$color-gray-400: #b3ada0;
+$color-gray-500: #8c887f;
+$color-gray-600: #5e5b54;
+$color-gray-700: #3d3a33;
+$color-gray-800: #2b2925;
+$color-gray-900: #171613;
+
+/* ============ 语义色（降饱和） ============ */
+$color-success: #3f7d58;
+$color-success-soft: #e7f0e9;
+$color-warning: #b07a2a;
+$color-warning-soft: #f6ecdd;
+$color-danger: #b3261e;
+$color-danger-soft: #f7e3e0;
+$color-info: #4a6b8a;
+$color-info-soft: #e6edf2;
 
 /* ============ 背景 ============ */
-$bg-page: #f9fafb;
+$bg-page: #f7f6f2;
 $bg-card: #ffffff;
-$bg-subtle: #f3f4f6;
-$bg-hover: #f9fafb;
+$bg-subtle: #efede6;
+$bg-hover: #f2f0ea;
 $bg-elevated: #ffffff;
 
 /* ============ 文本 ============ */
-$text-primary: #111827;
-$text-secondary: #4b5563;
-$text-tertiary: #9ca3af;
-$text-disabled: #d1d5db;
+$text-primary: #171613;
+$text-secondary: #5e5b54;
+$text-tertiary: #8c887f;
+$text-quaternary: #b3ada0;
+$text-disabled: #d5d0c4;
 $text-inverse: #ffffff;
 
 /* ============ 边框 ============ */
-$border-subtle: #f3f4f6;
-$border-default: #e5e7eb;
-$border-strong: #d1d5db;
-$border-focus: #6366f1;
+$border-subtle: #f2f0ea;
+$border-default: #e6e2d9;
+$border-strong: #d5d0c4;
+$border-focus: #c2603e;
 
 /* ============ 间距（8 倍数体系，px × 2 = rpx） ============ */
 $space-1: 8rpx;
@@ -73,31 +80,34 @@ $space-10: 80rpx;
 $space-12: 96rpx;
 $space-16: 128rpx;
 
-/* ============ 圆角 ============ */
+/* ============ 圆角（卡片 20 / 输入 26 / 气泡 18，单位 px→rpx） ============ */
 $radius-sm: 8rpx;
-$radius-md: 12rpx;
-$radius-lg: 16rpx;
-$radius-xl: 24rpx;
-$radius-2xl: 32rpx;
+$radius-md: 16rpx;
+$radius-lg: 32rpx;
+$radius-xl: 40rpx;
+$radius-2xl: 52rpx;
+$radius-card: 40rpx;
+$radius-bubble: 36rpx;
+$radius-composer: 52rpx;
 $radius-full: 9999rpx;
 
-/* ============ 阴影 ============ */
-$shadow-xs: 0 2rpx 4rpx 0 rgba(0, 0, 0, 0.05);
-$shadow-sm: 0 2rpx 6rpx 0 rgba(0, 0, 0, 0.1), 0 2rpx 4rpx -2rpx rgba(0, 0, 0, 0.1);
-$shadow-md: 0 8rpx 12rpx -2rpx rgba(0, 0, 0, 0.1), 0 4rpx 8rpx -4rpx rgba(0, 0, 0, 0.1);
-$shadow-lg: 0 20rpx 30rpx -6rpx rgba(0, 0, 0, 0.1), 0 8rpx 12rpx -8rpx rgba(0, 0, 0, 0.1);
-$shadow-glow: 0 0 0 6rpx rgba(99, 102, 241, 0.15);
+/* ============ 阴影（纸感界面只留极轻一层） ============ */
+$shadow-xs: 0 2rpx 4rpx rgba(23, 22, 19, 0.04);
+$shadow-sm: 0 2rpx 8rpx rgba(23, 22, 19, 0.05);
+$shadow-md: 0 8rpx 24rpx rgba(23, 22, 19, 0.06);
+$shadow-lg: 0 16rpx 40rpx rgba(23, 22, 19, 0.08);
+$shadow-glow: 0 0 0 6rpx rgba(194, 96, 62, 0.12);
 
 /* ============ 字体 ============ */
 $font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
   'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 $font-mono: 'Menlo', 'Courier New', monospace;
 
-$font-size-xs: 24rpx;
-$font-size-sm: 26rpx;
+$font-size-xs: 22rpx;
+$font-size-sm: 24rpx;
 $font-size-base: 28rpx;
-$font-size-md: 32rpx;
-$font-size-lg: 36rpx;
+$font-size-md: 30rpx;
+$font-size-lg: 34rpx;
 $font-size-xl: 40rpx;
 $font-size-2xl: 48rpx;
 $font-size-3xl: 60rpx;
@@ -110,7 +120,7 @@ $font-weight-bold: 700;
 $line-height-tight: 1.25;
 $line-height-snug: 1.375;
 $line-height-normal: 1.5;
-$line-height-relaxed: 1.625;
+$line-height-relaxed: 1.7;
 
 /* ============ 过渡动画 ============ */
 $transition-fast: 150ms ease;

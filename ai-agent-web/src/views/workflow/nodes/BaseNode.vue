@@ -191,9 +191,9 @@ function onCommand(cmd: string) {
 }
 
 .wf-node--selected {
-  border-color: #6366f1;
+  border-color: #C2603E;
   box-shadow:
-    0 0 0 3px rgba(99, 102, 241, 0.14),
+    0 0 0 3px rgba(194, 96, 62, 0.14),
     0 4px 14px -2px rgba(17, 24, 39, 0.1);
 }
 
@@ -246,8 +246,8 @@ function onCommand(cmd: string) {
 }
 
 .wf-node__handle:hover {
-  border-color: #6366f1 !important;
-  background: #6366f1 !important;
+  border-color: #C2603E !important;
+  background: #C2603E !important;
   transform: scale(1.25);
 }
 

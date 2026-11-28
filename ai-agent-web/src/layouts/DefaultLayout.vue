@@ -752,7 +752,7 @@ onUnmounted(() => document.removeEventListener('fullscreenchange', onFullscreenC
 }
 
 .user-avatar {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #171613, #2b2925);
   color: #fff;
   font-weight: var(--font-weight-semibold);
 }

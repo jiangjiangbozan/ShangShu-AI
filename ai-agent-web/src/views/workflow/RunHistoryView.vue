@@ -192,8 +192,8 @@ onMounted(loadData)
   justify-content: center;
   font-size: 12px;
   font-weight: 600;
-  color: #4f46e5;
-  background: #eef2ff;
+  color: #A34E31;
+  background: #F7E8E1;
   border-radius: 999px;
 }
 .run-history__filter {
@@ -209,8 +209,8 @@ onMounted(loadData)
 .run-history__code {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #4f46e5;
-  background: #eef2ff;
+  color: #A34E31;
+  background: #F7E8E1;
   padding: 2px 8px;
   border-radius: 6px;
 }

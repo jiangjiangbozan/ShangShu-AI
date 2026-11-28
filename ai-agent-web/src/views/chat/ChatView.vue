@@ -4,7 +4,7 @@
  *
  * 组装 SessionList + MessageList + MessageInput，响应式布局。
  */
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   ElDialog,
@@ -28,6 +28,12 @@ const route = useRoute()
 
 /** 当前选中的会话 ID */
 const currentSessionId = ref<number | null>(null)
+
+/** 顶栏标题：取当前会话标题，没有会话时显示“新对话” */
+const currentSessionTitle = computed(
+  () =>
+    chatStore.sessions.find((s) => s.sessionId === currentSessionId.value)?.title || '新对话',
+)
 
 /** 新建会话对话框 */
 const showNewDialog = ref(false)
@@ -289,25 +295,31 @@ function escapeHtml(text: string): string {
 
     <!-- 主对话区 -->
     <main class="chat-main">
-      <!-- 顶部工具条：全局搜索入口（add-p2-cache-search-rewrite） -->
+      <!-- 顶栏：左标题 + 一行元信息，右侧只留搜索入口 -->
       <div class="chat-toolbar">
-        <el-button text size="small" @click="openSearch">🔍 全局搜索历史对话</el-button>
+        <div class="chat-heading">
+          <span class="chat-title">{{ currentSessionTitle }}</span>
+          <span class="chat-meta">ShangShu AI</span>
+        </div>
+        <div class="chat-tools">
+          <button type="button" class="tool-btn" @click="openSearch">搜索</button>
+        </div>
       </div>
 
       <!-- RAG 状态条 -->
       <div v-if="chatStore.activeKbId" class="rag-banner">
-        <el-tag type="success" effect="dark" size="small" round>RAG</el-tag>
+        <span class="rag-dot" />
         <span class="rag-banner-text">
-          已启用知识库 ID={{ chatStore.activeKbId }}，对话将基于知识库内容回答
+          已启用知识库 ID={{ chatStore.activeKbId }}，回答将基于知识库内容
         </span>
-        <el-button text size="small" @click="disableRag">关闭</el-button>
+        <button type="button" class="tool-btn" @click="disableRag">关闭</button>
       </div>
 
       <!-- 空状态 -->
       <div v-if="!currentSessionId" class="chat-empty">
-        <div class="empty-icon">💬</div>
-        <h2>选择或创建一个对话</h2>
-        <p>从左侧列表选择一个会话，或点击"新建对话"开始</p>
+        <div class="empty-mark">✦</div>
+        <h2>有什么可以帮你？</h2>
+        <p>从左侧选择一个会话，或新建对话开始。</p>
       </div>
 
       <!-- 对话区 -->
@@ -456,14 +468,12 @@ function escapeHtml(text: string): string {
 .chat-view {
   display: flex;
   height: calc(100vh - var(--header-height) - var(--space-6) * 2);
-  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
   background: var(--bg-page);
 }
 
 .chat-sidebar {
-  width: 280px;
+  width: 264px;
   flex-shrink: 0;
 }
 
@@ -479,11 +489,17 @@ function escapeHtml(text: string): string {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 8px 16px;
-  background: linear-gradient(90deg, rgba(34, 197, 94, 0.12), rgba(34, 197, 94, 0.04));
-  border-bottom: 1px solid rgba(34, 197, 94, 0.2);
-  font-size: 13px;
-  color: var(--text-secondary);
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--border-default);
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.rag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  flex-shrink: 0;
 }
 .rag-banner-text {
   flex: 1;
@@ -497,14 +513,23 @@ function escapeHtml(text: string): string {
   justify-content: center;
   color: var(--text-tertiary);
 }
-.empty-icon {
-  font-size: 48px;
-  margin-bottom: var(--space-4);
+.empty-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 20px;
+  margin-bottom: var(--space-5);
 }
 .chat-empty h2 {
-  font-size: 18px;
+  font-size: 26px;
   font-weight: var(--font-weight-semibold);
-  color: var(--text-secondary);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
   margin: 0 0 var(--space-2);
 }
 .chat-empty p {
@@ -550,14 +575,52 @@ function escapeHtml(text: string): string {
   gap: var(--space-3);
 }
 
-/* ============ 全局搜索对话框（add-p2-cache-search-rewrite） ============ */
+/* ============ 顶栏与全局搜索 ============ */
 .chat-toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  padding: 4px 12px;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 10px 24px;
   border-bottom: 1px solid var(--border-default);
+  background: var(--bg-page);
+}
+.chat-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.chat-title {
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-meta {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.chat-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tool-btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
   background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+.tool-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
 }
 
 .search-dialog :deep(.el-dialog__body) {
@@ -664,6 +727,6 @@ function escapeHtml(text: string): string {
 
 @keyframes hit-pulse {
   0%, 100% { background-color: transparent; }
-  50% { background-color: rgba(99, 102, 241, 0.12); }
+  50% { background-color: rgba(194, 96, 62, 0.12); }
 }
 </style>

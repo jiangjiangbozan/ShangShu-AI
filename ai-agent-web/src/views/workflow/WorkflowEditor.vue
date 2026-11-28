@@ -713,7 +713,7 @@ onMounted(async () => {
   flex: 1;
   position: relative;
   background:
-    radial-gradient(circle at 20% 10%, rgba(99, 102, 241, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 20% 10%, rgba(194, 96, 62, 0.04) 0%, transparent 40%),
     radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.04) 0%, transparent 40%), #f4f5fb;
 }
 
@@ -812,7 +812,7 @@ onMounted(async () => {
 .wf-toolbar__name-input:focus {
   border-color: #a5b4fc;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 0 0 3px rgba(194, 96, 62, 0.12);
 }
 .wf-toolbar__dirty {
   display: inline-flex;
@@ -877,9 +877,9 @@ onMounted(async () => {
 .wf-toolbar__btn--run {
   border: none;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #171613 0%, #2b2925 100%);
   box-shadow:
-    0 2px 8px rgba(99, 102, 241, 0.4),
+    0 2px 8px rgba(194, 96, 62, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
   min-width: 88px;
   transition:
@@ -891,7 +891,7 @@ onMounted(async () => {
   filter: brightness(1.06);
   transform: translateY(-1px);
   box-shadow:
-    0 4px 14px rgba(99, 102, 241, 0.5),
+    0 4px 14px rgba(194, 96, 62, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 .wf-toolbar__btn--run:active:not(:disabled) {
@@ -953,7 +953,7 @@ onMounted(async () => {
 }
 .wf-zoom__percent:hover {
   background: #eef0f7;
-  color: #4f46e5;
+  color: #A34E31;
 }
 
 /* ============ 运行结果面板 ============ */
@@ -1137,11 +1137,11 @@ onMounted(async () => {
   color: #6b7280;
   margin-bottom: 16px;
   padding: 10px 12px;
-  background: #eef2ff;
+  background: #F7E8E1;
   border-radius: 8px;
 }
 .wf-run-dialog__desc .el-icon {
-  color: #6366f1;
+  color: #C2603E;
 }
 .wf-run-dialog__submit {
   font-weight: 600;

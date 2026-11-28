@@ -274,7 +274,7 @@ onUnmounted(() => {
         <el-card shadow="never" class="section-card">
           <template #header>
             <div class="card-header">
-              <el-icon style="color: #6366f1;"><Monitor /></el-icon>
+              <el-icon style="color: #C2603E;"><Monitor /></el-icon>
               <span>Agent 运行统计</span>
               <span class="card-sub">近 {{ days }} 天</span>
             </div>

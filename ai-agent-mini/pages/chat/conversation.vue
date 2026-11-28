@@ -63,7 +63,7 @@ onMounted(() => {
     <!-- 无会话 ID -->
     <EmptyState
       v-if="!sessionId"
-      icon="💬"
+      icon="✦"
       title="请先选择会话"
       subtitle="从会话列表中选择一个对话"
     />

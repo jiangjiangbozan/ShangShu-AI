@@ -280,7 +280,7 @@ function onDragStart(event: DragEvent, type: NodeType) {
 }
 .wf-node-panel__search :deep(.el-input__wrapper.is-focus) {
   background: #fff;
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3) inset;
+  box-shadow: 0 0 0 2px rgba(194, 96, 62, 0.3) inset;
 }
 
 .wf-node-panel__groups {

@@ -37,7 +37,7 @@ const ansData = computed(() => props.data as AnswerNodeData)
 }
 .answer-node__src {
   font-size: 11px;
-  color: #6366f1;
+  color: #C2603E;
 }
 .answer-node__empty {
   color: #c0c4cc;

@@ -14,7 +14,7 @@ import { askData, fetchDataSchema, generateReport } from '@/api/data-analysis'
 import { parseMarkdown } from '@/composables/useMarkdown'
 import type { DataAskResp, DataRow, DataSchemaResp } from '@/types/data-analysis'
 
-const CHART_COLORS = ['#6366f1', '#22d3ee', '#fbbf24', '#34d399', '#f87171', '#a78bfa']
+const CHART_COLORS = ['#C2603E', '#22d3ee', '#fbbf24', '#34d399', '#f87171', '#a78bfa']
 
 const loading = ref(false)
 const schema = ref<DataSchemaResp | null>(null)
@@ -408,7 +408,7 @@ function drawPie(ctx: UniApp.CanvasContext, W: number, H: number, r: DataAskResp
   padding: $space-4;
   background-color: $bg-card;
   border-radius: $radius-xl;
-  box-shadow: $shadow-xs;
+  border: 2rpx solid $border-default;
 }
 
 .da-card__title {

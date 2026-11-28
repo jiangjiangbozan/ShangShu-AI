@@ -23,7 +23,6 @@ const authStore = useAuthStore()
 /** 当前模式 */
 const currentMode = ref<'login' | 'register'>(props.mode ?? 'login')
 const isLogin = computed(() => currentMode.value === 'login')
-const formTitle = computed(() => (isLogin.value ? '登录' : '注册'))
 
 /** 表单字段 */
 const account = ref('')
@@ -123,8 +122,11 @@ function toggleMode() {
   <view class="auth-form">
     <!-- 标题 -->
     <view class="auth-form__header">
-      <text class="auth-form__title">{{ formTitle }}</text>
-      <text class="auth-form__subtitle">AI 智能助手</text>
+      <view class="auth-form__mark"><text>✦</text></view>
+      <text class="auth-form__title">{{ isLogin ? '欢迎回来' : '创建账号' }}</text>
+      <text class="auth-form__subtitle">
+        {{ isLogin ? '登录后继续你的对话与任务' : '注册后即可使用 ShangShu AI' }}
+      </text>
     </view>
 
     <!-- 错误提示 -->
@@ -242,17 +244,35 @@ function toggleMode() {
   margin-bottom: $space-8;
 }
 
+.auth-form__mark {
+  width: 88rpx;
+  height: 88rpx;
+  margin: 0 auto $space-4;
+  border-radius: $radius-full;
+  background-color: $color-accent-soft;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-form__mark text {
+  font-size: 40rpx;
+  line-height: 1;
+  color: $color-accent;
+}
+
 .auth-form__title {
   display: block;
-  font-size: $font-size-2xl;
-  font-weight: $font-weight-bold;
+  font-size: 48rpx;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.02em;
   color: $text-primary;
   margin-bottom: $space-2;
 }
 
 .auth-form__subtitle {
   display: block;
-  font-size: $font-size-base;
+  font-size: $font-size-sm;
   color: $text-tertiary;
 }
 
@@ -289,7 +309,7 @@ function toggleMode() {
   height: 88rpx;
   padding: 0 $space-3;
   border: 2rpx solid $border-default;
-  border-radius: $radius-lg;
+  border-radius: $radius-xl;
   font-size: $font-size-base;
   color: $text-primary;
   background-color: $bg-card;
@@ -305,6 +325,7 @@ function toggleMode() {
   height: 88rpx;
   line-height: 88rpx;
   font-size: $font-size-md;
+  border-radius: $radius-full;
   margin-bottom: $space-4;
 }
 
@@ -329,10 +350,10 @@ function toggleMode() {
 .auth-form__wechat {
   height: 88rpx;
   line-height: 88rpx;
-  font-size: $font-size-md;
+  font-size: $font-size-base;
   color: #ffffff;
   background-color: #07c160;
-  border-radius: $radius-lg;
+  border-radius: $radius-full;
   margin-bottom: $space-4;
 
   &:active {

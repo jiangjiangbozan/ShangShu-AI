@@ -486,7 +486,7 @@ function onLoginWithSource() {
   width: 34px;
   height: 34px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #171613, #2b2925);
   color: #fff;
   display: flex;
   align-items: center;
@@ -609,7 +609,7 @@ function onLoginWithSource() {
 .stat-value {
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #171613, #2b2925);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -882,7 +882,7 @@ function onLoginWithSource() {
 /* ============ 底部 CTA ============ */
 .cta {
   padding: var(--space-16) var(--space-6);
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  background: linear-gradient(135deg, #171613, #2b2925);
   color: #fff;
 }
 

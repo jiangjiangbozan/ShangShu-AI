@@ -5,7 +5,6 @@
  * 对标 Web 端 LoginView + RegisterView。
  * 使用自定义导航栏 + AuthForm 组件。
  */
-import NavBar from '@/components/common/NavBar.vue'
 import AuthForm from '@/components/auth/AuthForm.vue'
 
 /** 登录/注册成功后跳转 */
@@ -21,9 +20,8 @@ function handleSuccess() {
 
 <template>
   <view class="login-page">
-    <NavBar title="登录" />
-
     <scroll-view scroll-y class="login-page__scroll">
+      <view class="login-page__safe" />
       <AuthForm @success="handleSuccess" />
     </scroll-view>
   </view>
@@ -39,5 +37,9 @@ function handleSuccess() {
 
 .login-page__scroll {
   height: 100vh;
+}
+
+.login-page__safe {
+  height: calc(env(safe-area-inset-top) + 48rpx);
 }
 </style>

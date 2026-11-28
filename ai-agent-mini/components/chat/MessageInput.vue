@@ -54,35 +54,38 @@ function handleConfirm() {
 
 <template>
   <view class="message-input">
-    <view class="message-input__bar">
+    <!-- 悬浮 composer：圆角容器装 textarea + 底部圆形发送键 -->
+    <view class="composer">
       <textarea
         v-model="inputText"
-        class="message-input__textarea"
+        class="composer__textarea"
         :style="{ height: textareaHeight + 'rpx' }"
-        placeholder="输入消息..."
+        placeholder="输入消息…"
         :maxlength="4000"
         :auto-height="false"
         :show-confirm-bar="false"
         :disable-default-padding="true"
         confirm-type="send"
+        :cursor-spacing="24"
         @confirm="handleConfirm"
       />
-
-      <!-- 发送/停止按钮 -->
-      <view
-        v-if="chatStore.isStreaming"
-        class="message-input__btn message-input__btn--stop"
-        @tap="handleStop"
-      >
-        <text class="message-input__btn-text">停止</text>
-      </view>
-      <view
-        v-else
-        class="message-input__btn"
-        :class="{ 'message-input__btn--active': inputText.trim() }"
-        @tap="handleSend"
-      >
-        <text class="message-input__btn-text">发送</text>
+      <view class="composer__bar">
+        <view class="composer-spacer" />
+        <view
+          v-if="chatStore.isStreaming"
+          class="composer__send composer__send--stop"
+          @tap="handleStop"
+        >
+          <text class="composer__send-glyph">■</text>
+        </view>
+        <view
+          v-else
+          class="composer__send"
+          :class="{ 'is-active': inputText.trim() }"
+          @tap="handleSend"
+        >
+          <text class="composer__send-glyph">↑</text>
+        </view>
       </view>
     </view>
   </view>
@@ -94,53 +97,65 @@ function handleConfirm() {
 
 .message-input {
   padding: $space-2 $space-3;
-  background-color: $bg-card;
+  background-color: $bg-page;
   border-top: 2rpx solid $border-default;
   @include safe-area-bottom;
 }
 
-.message-input__bar {
-  display: flex;
-  align-items: flex-end;
-  gap: $space-2;
+/* composer：26px 圆角（52rpx），发丝线描边，无阴影 */
+.composer {
+  background-color: $bg-card;
+  border: 2rpx solid $border-default;
+  border-radius: $radius-composer;
+  padding: $space-1 $space-2 $space-2;
 }
 
-.message-input__textarea {
-  flex: 1;
+.composer__textarea {
+  width: 100%;
   min-height: 72rpx;
   max-height: 240rpx;
-  padding: $space-2 $space-3;
-  border: 2rpx solid $border-default;
-  border-radius: $radius-lg;
+  padding: $space-1 $space-2;
   font-size: $font-size-base;
-  color: $text-primary;
-  background-color: $bg-page;
   line-height: $line-height-normal;
+  color: $text-primary;
+  background-color: transparent;
+  box-sizing: border-box;
 }
 
-.message-input__btn {
-  min-width: 100rpx;
-  height: 72rpx;
-  border-radius: $radius-lg;
+.composer__bar {
+  display: flex;
+  align-items: center;
+  padding: 0 4rpx;
+}
+
+.composer-spacer {
+  flex: 1;
+}
+
+/* 圆形发送键：有内容时墨黑底白箭头，空内容时柔和灰 */
+.composer__send {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: $radius-full;
   background-color: $bg-subtle;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 
-  &--active {
+  &.is-active {
     background-color: $color-primary;
 
-    .message-input__btn-text {
+    .composer__send-glyph {
       color: $text-inverse;
     }
   }
 
   &--stop {
-    background-color: $color-danger;
+    background-color: $color-danger-soft;
 
-    .message-input__btn-text {
-      color: $text-inverse;
+    .composer__send-glyph {
+      color: $color-danger;
+      font-size: $font-size-xs;
     }
   }
 
@@ -149,14 +164,9 @@ function handleConfirm() {
   }
 }
 
-.message-input__btn-text {
-  font-size: $font-size-sm;
-  font-weight: $font-weight-medium;
+.composer__send-glyph {
+  font-size: $font-size-lg;
+  line-height: 1;
   color: $text-tertiary;
-}
-
-.message-input__btn--active .message-input__btn-text,
-.message-input__btn--stop .message-input__btn-text {
-  color: $text-inverse;
 }
 </style>

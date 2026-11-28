@@ -47,8 +47,8 @@ const paramData = computed(() => props.data as ParameterExtractorNodeData)
   font-size: 10px;
   padding: 1px 4px;
   border-radius: 3px;
-  background: #ede9fe;
-  color: #6366f1;
+  background: #F2F0EA;
+  color: #C2603E;
 }
 .param-node__value {
   font-size: 12px;

@@ -142,11 +142,13 @@ onMounted(() => {
 }
 
 .message-list__inner {
-  padding: $space-2 0;
+  padding: $space-2 $space-3 $space-1;
   min-height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  gap: $space-2;
+  box-sizing: border-box;
 }
 
 .message-list__history-hint {

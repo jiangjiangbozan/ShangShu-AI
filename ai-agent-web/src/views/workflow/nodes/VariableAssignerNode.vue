@@ -48,7 +48,7 @@ const varData = computed(() => props.data as VariableAssignerNodeData)
   color: #909399;
 }
 .var-node__src {
-  color: #6366f1;
+  color: #C2603E;
 }
 .var-node__empty {
   color: #c0c4cc;

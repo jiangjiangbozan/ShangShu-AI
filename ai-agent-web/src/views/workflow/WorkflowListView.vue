@@ -54,8 +54,8 @@
             fill="url(#wf-empty-grad)"
             opacity="0.12"
           />
-          <rect x="20" y="24" width="14" height="10" rx="3" fill="#6366f1" opacity="0.55" />
-          <rect x="40" y="24" width="14" height="10" rx="3" fill="#8b5cf6" opacity="0.55" />
+          <rect x="20" y="24" width="14" height="10" rx="3" fill="#C2603E" opacity="0.55" />
+          <rect x="40" y="24" width="14" height="10" rx="3" fill="#C2603E" opacity="0.55" />
           <path d="M34 29h6" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" />
           <path
             d="M27 34v10a3 3 0 0 0 3 3h5"
@@ -81,8 +81,8 @@
               y2="64"
               gradientUnits="userSpaceOnUse"
             >
-              <stop stop-color="#6366f1" />
-              <stop offset="1" stop-color="#8b5cf6" />
+              <stop stop-color="#C2603E" />
+              <stop offset="1" stop-color="#C2603E" />
             </linearGradient>
           </defs>
         </svg>
@@ -122,7 +122,7 @@
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <rect x="44" y="44" width="32" height="32" rx="9" fill="#6366f1" opacity="0.9" />
+            <rect x="44" y="44" width="32" height="32" rx="9" fill="#C2603E" opacity="0.9" />
             <path
               d="M76 60H112"
               stroke="#94a3b8"
@@ -130,7 +130,7 @@
               stroke-linecap="round"
               stroke-dasharray="3 3"
             />
-            <circle cx="128" cy="60" r="16" fill="#8b5cf6" opacity="0.85" />
+            <circle cx="128" cy="60" r="16" fill="#C2603E" opacity="0.85" />
             <path
               d="M144 60H180"
               stroke="#94a3b8"
@@ -237,11 +237,11 @@ const filteredList = computed(() => {
 
 function getCoverGradient(id: string): string {
   const gradients = [
-    'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #ede9fe 100%)',
-    'linear-gradient(135deg, #ecfdf5 0%, #eff6ff 50%, #eef2ff 100%)',
-    'linear-gradient(135deg, #fef2f2 0%, #fff7ed 50%, #fefce8 100%)',
-    'linear-gradient(135deg, #f5f3ff 0%, #eef2ff 50%, #ecfeff 100%)',
-    'linear-gradient(135deg, #ecfeff 0%, #f0fdf4 50%, #fefce8 100%)',
+    'linear-gradient(135deg, #F7E8E1 0%, #EFEDE6 50%, #F2F0EA 100%)',
+    'linear-gradient(135deg, #f7f6f2 0%, #f2f0ea 50%, #f7e8e1 100%)',
+    'linear-gradient(135deg, #f7f6f2 0%, #f7e8e1 50%, #efede6 100%)',
+    'linear-gradient(135deg, #f2f0ea 0%, #f7f6f2 50%, #efede6 100%)',
+    'linear-gradient(135deg, #efede6 0%, #f7f6f2 50%, #f7e8e1 100%)',
   ]
   let hash = 0
   for (let i = 0; i < id.length; i++) {
@@ -328,7 +328,7 @@ async function handleCommand(cmd: string, id: string) {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(99, 102, 241, 0.08) 0%,
+    rgba(194, 96, 62, 0.08) 0%,
     rgba(139, 92, 246, 0.04) 45%,
     transparent 70%
   );
@@ -364,8 +364,8 @@ async function handleCommand(cmd: string, id: string) {
   justify-content: center;
   font-size: 12px;
   font-weight: 600;
-  color: #4f46e5;
-  background: #eef2ff;
+  color: #A34E31;
+  background: #F7E8E1;
   border-radius: 999px;
 }
 .wf-list__topbar-right {
@@ -387,8 +387,8 @@ async function handleCommand(cmd: string, id: string) {
 }
 .wf-list__search :deep(.el-input__wrapper.is-focus) {
   box-shadow:
-    0 0 0 2px rgba(99, 102, 241, 0.35) inset,
-    0 0 0 3px rgba(99, 102, 241, 0.12);
+    0 0 0 2px rgba(194, 96, 62, 0.35) inset,
+    0 0 0 3px rgba(194, 96, 62, 0.12);
 }
 .wf-list__create-btn {
   white-space: nowrap;
@@ -396,9 +396,9 @@ async function handleCommand(cmd: string, id: string) {
   border-radius: 10px;
   padding: 10px 18px;
   font-weight: 600;
-  background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #171613 0%, #2b2925 100%);
   box-shadow:
-    0 2px 8px rgba(99, 102, 241, 0.35),
+    0 2px 8px rgba(194, 96, 62, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
   transition:
     box-shadow 0.2s,
@@ -407,7 +407,7 @@ async function handleCommand(cmd: string, id: string) {
 .wf-list__create-btn:hover {
   transform: translateY(-1px);
   box-shadow:
-    0 4px 14px rgba(99, 102, 241, 0.45),
+    0 4px 14px rgba(194, 96, 62, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .wf-list__create-btn:active {
@@ -432,7 +432,7 @@ async function handleCommand(cmd: string, id: string) {
   font-size: 14px;
 }
 .wf-list__loading {
-  color: #6366f1;
+  color: #C2603E;
 }
 .wf-list__empty-icon {
   margin-bottom: 4px;
@@ -467,7 +467,7 @@ async function handleCommand(cmd: string, id: string) {
   box-shadow:
     0 12px 28px -6px rgba(17, 24, 39, 0.12),
     0 4px 10px -2px rgba(17, 24, 39, 0.06);
-  border-color: #e0e7ff;
+  border-color: #EFEDE6;
   transform: translateY(-3px);
 }
 
@@ -487,18 +487,18 @@ async function handleCommand(cmd: string, id: string) {
     box-shadow 0.2s;
 }
 .wf-card--create:hover {
-  border-color: #6366f1;
+  border-color: #C2603E;
   border-style: solid;
-  background: #eef2ff;
+  background: #F7E8E1;
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 8px 20px -6px rgba(194, 96, 62, 0.25);
 }
 .wf-card--create-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  color: #6366f1;
+  color: #C2603E;
   font-size: 14px;
   font-weight: 600;
 }
@@ -506,12 +506,12 @@ async function handleCommand(cmd: string, id: string) {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #171613 0%, #2b2925 100%);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 4px 12px rgba(194, 96, 62, 0.35);
   transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 .wf-card--create:hover .wf-card--create-icon {

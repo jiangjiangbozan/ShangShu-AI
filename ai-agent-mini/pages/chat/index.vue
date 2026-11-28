@@ -248,12 +248,12 @@ function highlightText(text: string, keyword: string): string {
   const escaped = escapeHtml(text)
   const safeKw = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const regex = new RegExp(`(${safeKw})`, 'gi')
-  return escaped.replace(regex, '<em style="color:#6366f1;font-style:normal;font-weight:600">$1</em>')
+  return escaped.replace(regex, '<em style="color:#C2603E;font-style:normal;font-weight:600">$1</em>')
 }
 
 /** 为 ES 返回的 <em> 高亮标签添加内联样式（mini 端 rich-text 不支持 CSS 选择器） */
 function styleEsHighlight(html: string): string {
-  return html.replace(/<em>/g, '<em style="color:#6366f1;font-style:normal;font-weight:600">')
+  return html.replace(/<em>/g, '<em style="color:#C2603E;font-style:normal;font-weight:600">')
 }
 
 function escapeHtml(text: string): string {
@@ -266,14 +266,11 @@ function escapeHtml(text: string): string {
 
 <template>
   <view class="chat-list-page">
-    <NavBar title="AI 助手">
+    <NavBar title="对话">
       <template #right>
         <view class="chat-list-page__actions">
-          <view class="chat-list-page__course" @tap="openCourse">
-            <text class="chat-list-page__course-text">课程问答</text>
-          </view>
           <view class="chat-list-page__search" @tap="openSearch">
-            <text class="chat-list-page__search-icon">&#x1F50D;</text>
+            <text class="chat-list-page__search-text">搜索</text>
           </view>
           <view class="chat-list-page__add" @tap="openNewSession">
             <text class="chat-list-page__add-icon">+</text>
@@ -291,29 +288,45 @@ function escapeHtml(text: string): string {
       @refresherrefresh="onRefresh"
       @scrolltolower="onScrollToLower"
     >
+      <!-- 课程问答入口：轻量功能行，不占顶栏 -->
+      <view class="course-entry" @tap="openCourse">
+        <view class="course-entry__mark"><text>✦</text></view>
+        <view class="course-entry__body">
+          <text class="course-entry__title">课程问答</text>
+          <text class="course-entry__desc">基于课程知识库的问答助手</text>
+        </view>
+        <text class="course-entry__arrow">›</text>
+      </view>
+
       <!-- 空状态 -->
       <EmptyState
         v-if="chatStore.sessions.length === 0 && !isRefreshing"
-        icon="💬"
-        title="暂无对话"
-        subtitle="点击右上角 + 开始新对话"
+        icon="✦"
+        title="有什么可以帮你？"
+        subtitle="点击右上角 + 新建对话，开始你的第一次提问"
       />
 
       <!-- 会话卡片 -->
-      <view v-else class="chat-list-page__cards">
-        <SessionCard
-          v-for="session in chatStore.sessions"
-          :key="session.sessionId"
-          :session="session"
-          :is-active="session.sessionId === chatStore.currentSessionId"
-          @select="handleSelectSession"
-          @delete="handleDeleteSession"
-        />
-      </view>
+      <template v-else>
+        <view class="chat-list-page__section-head">
+          <text class="chat-list-page__section-title">最近对话</text>
+          <text class="chat-list-page__section-count">{{ chatStore.sessions.length }}</text>
+        </view>
+        <view class="chat-list-page__cards">
+          <SessionCard
+            v-for="session in chatStore.sessions"
+            :key="session.sessionId"
+            :session="session"
+            :is-active="session.sessionId === chatStore.currentSessionId"
+            @select="handleSelectSession"
+            @delete="handleDeleteSession"
+          />
+        </view>
+      </template>
 
       <!-- 加载更多会话 -->
       <view v-if="chatStore.sessionLoadingMore" class="chat-list-page__load-more">
-        <text class="chat-list-page__load-more-text">加载中...</text>
+        <text class="chat-list-page__load-more-text">加载中…</text>
       </view>
     </scroll-view>
 
@@ -508,17 +521,7 @@ function escapeHtml(text: string): string {
 }
 
 .chat-list-page__course {
-  height: 64rpx;
-  padding: 0 $space-3;
-  border-radius: $radius-full;
-  background-color: $color-primary-50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  &:active {
-    opacity: 0.7;
-  }
+  display: none;
 }
 
 .chat-list-page__course-text {
@@ -528,22 +531,97 @@ function escapeHtml(text: string): string {
 }
 
 .chat-list-page__search {
-  width: 64rpx;
   height: 64rpx;
+  padding: 0 $space-3;
+  border: 2rpx solid $border-default;
   border-radius: $radius-full;
-  background-color: $bg-subtle;
+  background-color: $bg-card;
   display: flex;
   align-items: center;
   justify-content: center;
 
   &:active {
-    background-color: $border-default;
+    background-color: $bg-hover;
   }
 }
 
-.chat-list-page__search-icon {
-  font-size: $font-size-md;
-  line-height: 1;
+.chat-list-page__search-text {
+  font-size: $font-size-xs;
+  color: $text-secondary;
+}
+
+/* 课程问答：一张功能卡，视觉权重低于会话 */
+.course-entry {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin: $space-2 $space-3 0;
+  padding: $space-3 $space-4;
+  background-color: $bg-card;
+  border: 2rpx solid $border-default;
+  border-radius: $radius-xl;
+
+  &:active {
+    background-color: $bg-hover;
+  }
+}
+
+.course-entry__mark {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: $radius-full;
+  background-color: $color-accent-soft;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.course-entry__mark text {
+  font-size: 26rpx;
+  color: $color-accent;
+}
+
+.course-entry__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.course-entry__title {
+  display: block;
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  color: $text-primary;
+}
+
+.course-entry__desc {
+  display: block;
+  margin-top: 2rpx;
+  font-size: $font-size-xs;
+  color: $text-tertiary;
+}
+
+.course-entry__arrow {
+  font-size: 32rpx;
+  color: $text-tertiary;
+}
+
+.chat-list-page__section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: $space-5 $space-4 $space-2;
+}
+
+.chat-list-page__section-title {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.04em;
+  color: $text-tertiary;
+}
+
+.chat-list-page__section-count {
+  font-size: $font-size-xs;
+  color: $text-quaternary;
 }
 
 .chat-list-page__list {
@@ -575,7 +653,7 @@ function escapeHtml(text: string): string {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(23, 22, 19, 0.45);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -585,7 +663,8 @@ function escapeHtml(text: string): string {
 .chat-list-page__dialog {
   width: 600rpx;
   background-color: $bg-card;
-  border-radius: $radius-xl;
+  border: 2rpx solid $border-default;
+  border-radius: $radius-2xl;
   padding: $space-6;
 }
 
@@ -624,10 +703,10 @@ function escapeHtml(text: string): string {
   color: $text-secondary;
 
   &--active {
-    border-color: $color-primary;
-    background-color: $color-primary-50;
-    color: $color-primary;
-    font-weight: $font-weight-medium;
+    border-color: $color-accent;
+    background-color: $color-accent-soft;
+    color: $color-accent-strong;
+    font-weight: $font-weight-semibold;
   }
 }
 
@@ -725,10 +804,10 @@ function escapeHtml(text: string): string {
   color: $text-secondary;
 
   &--active {
-    border-color: $color-primary;
-    background-color: $color-primary-50;
-    color: $color-primary;
-    font-weight: $font-weight-medium;
+    border-color: $color-accent;
+    background-color: $color-accent-soft;
+    color: $color-accent-strong;
+    font-weight: $font-weight-semibold;
   }
 }
 
@@ -784,8 +863,8 @@ function escapeHtml(text: string): string {
   }
 
   &--assistant {
-    background-color: $color-primary-50;
-    color: $color-primary;
+    background-color: $color-accent-soft;
+    color: $color-accent-strong;
   }
 }
 

@@ -7,7 +7,6 @@
  */
 import { computed, ref } from 'vue'
 import { ElButton, ElInput, ElSwitch, ElTooltip } from 'element-plus'
-import { Promotion, CircleClose } from '@element-plus/icons-vue'
 import { useChatStore } from '@/stores/chat'
 
 const chatStore = useChatStore()
@@ -64,102 +63,170 @@ const webSearchEnabled = computed<boolean>({
 
 <template>
   <div class="message-input">
-    <!-- 功能开关行：网络搜索增强 -->
-    <div class="input-toggles">
-      <el-tooltip
-        content="开启后发送消息会先搜索网络，将最新信息注入回答；后端未配置搜索服务时自动忽略"
-        placement="top-start"
-      >
-        <div class="web-search-toggle">
-          <el-switch v-model="webSearchEnabled" size="small" />
-          <span class="toggle-label">🌐 网络搜索</span>
-        </div>
-      </el-tooltip>
-    </div>
-    <div class="input-wrapper">
+    <!-- 悬浮 composer：一个圆角容器装输入框 + 底部工具行（对齐 ChatGPT / Android 端） -->
+    <div class="composer">
       <el-input
         ref="inputRef"
         v-model="inputText"
         type="textarea"
         :rows="1"
         :autosize="{ minRows: 1, maxRows: 5 }"
-        placeholder="输入消息，Enter 发送，Shift+Enter 换行"
+        placeholder="输入消息…"
         :disabled="chatStore.isStreaming"
+        class="composer-input"
         @keydown="handleKeydown"
       />
-      <div class="input-actions">
+      <div class="composer-bar">
+        <el-tooltip
+          content="开启后发送消息会先搜索网络，把最新信息注入回答"
+          placement="top-start"
+        >
+          <div class="composer-chip" :class="{ 'is-active': webSearchEnabled }">
+            <el-switch v-model="webSearchEnabled" size="small" />
+            <span>联网</span>
+          </div>
+        </el-tooltip>
+        <div class="composer-spacer" />
         <el-button
           v-if="chatStore.isStreaming"
-          type="danger"
-          :icon="CircleClose"
+          class="stop-btn"
+          circle
           @click="handleStop"
         >
-          停止生成
+          ■
         </el-button>
-        <el-button
+        <button
           v-else
-          type="primary"
-          :icon="Promotion"
+          type="button"
+          class="send-btn"
+          :class="{ 'is-active': inputText.trim() }"
           :disabled="!inputText.trim()"
+          aria-label="发送"
           @click="handleSend"
         >
-          发送
-        </el-button>
+          ↑
+        </button>
       </div>
     </div>
+    <div class="composer-hint">Enter 发送 · Shift + Enter 换行</div>
   </div>
 </template>
 
 <style scoped>
 .message-input {
-  padding: var(--space-4);
+  padding: 12px 24px 16px;
   border-top: 1px solid var(--border-default);
-  background: var(--bg-card);
+  background: var(--bg-page);
 }
 
-.input-toggles {
+/* composer：26px 圆角容器，聚焦时只换描边色，不加投影 */
+.composer {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 8px 10px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-composer);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.composer:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(194, 96, 62, 0.08);
+}
+
+/* 输入框本体去掉 Element 的边框和内阴影，融进容器 */
+.composer-input :deep(.el-textarea__inner) {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  padding: 8px 10px;
+  resize: none;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+.composer-input :deep(.el-textarea__inner):focus {
+  box-shadow: none;
+}
+
+.composer-bar {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-  min-height: 24px;
+  gap: 8px;
+  padding: 4px 4px 0 6px;
 }
 
-.web-search-toggle {
+.composer-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12px;
   cursor: pointer;
   user-select: none;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+.composer-chip.is-active {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
+}
+.composer-chip :deep(.el-switch) {
+  --el-switch-on-color: var(--color-accent);
+  --el-switch-off-color: var(--border-strong);
 }
 
-.toggle-label {
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-
-.input-wrapper {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-end;
-}
-
-.input-wrapper :deep(.el-textarea) {
+.composer-spacer {
   flex: 1;
 }
 
-.input-wrapper :deep(.el-textarea__inner) {
-  border-radius: var(--radius-md);
-  resize: none;
-  min-height: 40px;
-  font-size: 14px;
-  line-height: 1.5;
+.send-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-tertiary);
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+.send-btn.is-active {
+  background: var(--color-primary);
+  color: var(--text-inverse);
+}
+.send-btn.is-active:hover {
+  transform: translateY(-1px);
+}
+.send-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
-.input-actions {
-  display: flex;
-  gap: var(--space-2);
-  flex-shrink: 0;
+.stop-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 14px;
+}
+
+.composer-hint {
+  max-width: 880px;
+  margin: 8px auto 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-quaternary);
 }
 </style>
